@@ -1,0 +1,142 @@
+[
+  {
+    "id": "seed_wheat",
+    "name": "Hạt lúa mì",
+    "category": "SEED",
+    "buyPrice": 10,
+    "sellPrice": 5,
+    "unlockLevel": 1,
+    "description": "Giống lúa mì quen thuộc của Happy Valley, lớn nhanh và dễ chăm.",
+    "colorHex": "#e6c656"
+  },
+  {
+    "id": "wheat",
+    "name": "Lúa mì",
+    "category": "CROP",
+    "buyPrice": null,
+    "sellPrice": 22,
+    "unlockLevel": 1,
+    "description": "Bông lúa mì vàng óng thu hoạch từ ruộng nhà.",
+    "colorHex": "#f4d03f"
+  },
+  {
+    "id": "seed_carrot",
+    "name": "Hạt cà rốt",
+    "category": "SEED",
+    "buyPrice": 18,
+    "sellPrice": 9,
+    "unlockLevel": 1,
+    "description": "Hạt giống cà rốt ngọt giòn mà bác Henry rất thích.",
+    "colorHex": "#f39c12"
+  },
+  {
+    "id": "carrot",
+    "name": "Cà rốt",
+    "category": "CROP",
+    "buyPrice": null,
+    "sellPrice": 40,
+    "unlockLevel": 1,
+    "description": "Củ cà rốt tươi cam, nguyên liệu cho bữa ăn ấm cúng.",
+    "colorHex": "#e67e22"
+  },
+  {
+    "id": "seed_potato",
+    "name": "Hạt khoai tây",
+    "category": "SEED",
+    "buyPrice": 25,
+    "sellPrice": 12,
+    "unlockLevel": 2,
+    "description": "Khoai tây cho sản lượng ổn định, rất được chuộng ở chợ làng.",
+    "colorHex": "#c49a6c"
+  },
+  {
+    "id": "potato",
+    "name": "Khoai tây",
+    "category": "CROP",
+    "buyPrice": null,
+    "sellPrice": 58,
+    "unlockLevel": 2,
+    "description": "Khoai tây bùi thơm mới đào lên từ đất ẩm.",
+    "colorHex": "#b08253"
+  },
+  {
+    "id": "seed_tomato",
+    "name": "Hạt cà chua",
+    "category": "SEED",
+    "buyPrice": 35,
+    "sellPrice": 17,
+    "unlockLevel": 3,
+    "description": "Cà chua mọng nước, phát triển tốt dưới nắng thung lũng.",
+    "colorHex": "#e74c3c"
+  },
+  {
+    "id": "tomato",
+    "name": "Cà chua",
+    "category": "CROP",
+    "buyPrice": null,
+    "sellPrice": 85,
+    "unlockLevel": 3,
+    "description": "Trái cà chua đỏ chín mọng, bán rất chạy.",
+    "colorHex": "#c0392b"
+  },
+  {
+    "id": "seed_corn",
+    "name": "Hạt ngô",
+    "category": "SEED",
+    "buyPrice": 50,
+    "sellPrice": 25,
+    "unlockLevel": 4,
+    "description": "Giống ngô ngọt bản địa của thung lũng.",
+    "colorHex": "#f1c40f"
+  },
+  {
+    "id": "corn",
+    "name": "Ngô ngọt",
+    "category": "CROP",
+    "buyPrice": null,
+    "sellPrice": 125,
+    "unlockLevel": 4,
+    "description": "Bắp ngô căng mẩy, nguyên liệu quan trọng cho mùa chợ.",
+    "colorHex": "#d4ac0d"
+  },
+  {
+    "id": "seed_strawberry",
+    "name": "Hạt dâu tây",
+    "category": "SEED",
+    "buyPrice": 80,
+    "sellPrice": 40,
+    "unlockLevel": 5,
+    "description": "Giống dâu tây đặc sản, giá trị cao khi giao đơn cho Mia.",
+    "colorHex": "#ff5e78"
+  },
+  {
+    "id": "strawberry",
+    "name": "Dâu tây",
+    "category": "CROP",
+    "buyPrice": null,
+    "sellPrice": 210,
+    "unlockLevel": 5,
+    "description": "Trái dâu tây đỏ thơm lừng của Happy Valley.",
+    "colorHex": "#e84363"
+  },
+  {
+    "id": "wood",
+    "name": "Gỗ",
+    "category": "MATERIAL",
+    "buyPrice": 15,
+    "sellPrice": 6,
+    "unlockLevel": 1,
+    "description": "Gỗ nhặt được khi dọn đất, dùng sửa nhà và công trình.",
+    "colorHex": "#8d5524"
+  },
+  {
+    "id": "stone",
+    "name": "Đá",
+    "category": "MATERIAL",
+    "buyPrice": 20,
+    "sellPrice": 8,
+    "unlockLevel": 1,
+    "description": "Đá thô thu nhặt quanh trang trại, dùng gia cố nền nhà.",
+    "colorHex": "#7f8c8d"
+  }
+]

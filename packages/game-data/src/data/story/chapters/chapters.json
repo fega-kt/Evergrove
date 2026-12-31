@@ -1,0 +1,22 @@
+[
+  {
+    "id": "chapter_01",
+    "order": 1,
+    "title": "Trang trại mới",
+    "recommendedLevelRange": [1, 5],
+    "summary": "Người chơi tiếp quản trang trại cũ, gặp bác Henry và học cách dọn đất, gieo hạt, thu hoạch, bán nông sản và sửa lại căn nhà.",
+    "status": "COMPLETE",
+    "mainQuestIds": ["quest_001", "quest_002", "quest_003", "quest_004"],
+    "milestoneDescription": "Sửa căn nhà; hoàn thành vụ lúa mì đầu tiên; mở khóa khu ruộng đầu."
+  },
+  {
+    "id": "chapter_02",
+    "order": 2,
+    "title": "Ngôi làng thức tỉnh",
+    "recommendedLevelRange": [6, 10],
+    "summary": "Gặp Mia mở lại cửa hàng và khu chợ, đón những cư dân cũ quay trở về Happy Valley.",
+    "status": "SKELETON",
+    "mainQuestIds": [],
+    "milestoneDescription": "Khôi phục quầy chợ; giao các đơn hàng đầu tiên; giúp một cư dân quay lại."
+  }
+]

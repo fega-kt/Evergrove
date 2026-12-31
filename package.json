@@ -1,0 +1,19 @@
+{
+  "name": "happy-valley-monorepo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Happy Valley — Cozy Farming + Adventure game (Phaser 3 + React + TypeScript + NestJS + MongoDB)",
+  "packageManager": "pnpm@12.16.1",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "build:packages": "pnpm --filter @happy-valley/shared --filter @happy-valley/game-data build",
+    "build": "pnpm run build:packages && pnpm --filter @happy-valley/api --filter @happy-valley/web build",
+    "dev": "pnpm run build:packages && pnpm --parallel --filter @happy-valley/api --filter @happy-valley/web dev",
+    "dev:api": "pnpm run build:packages && pnpm --filter @happy-valley/api dev",
+    "dev:web": "pnpm run build:packages && pnpm --filter @happy-valley/web dev",
+    "test": "pnpm --filter @happy-valley/shared --filter @happy-valley/game-data test",
+    "typecheck": "pnpm run build:packages && pnpm --filter @happy-valley/api --filter @happy-valley/web typecheck"
+  }
+}

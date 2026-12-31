@@ -1,0 +1,127 @@
+[
+  {
+    "id": "quest_001",
+    "code": "Q001",
+    "chapterId": "chapter_01",
+    "questType": "STORY",
+    "giverNpcId": "henry",
+    "title": "Khởi đầu mới",
+    "description": "Bác Henry hướng dẫn bạn dọn sạch những ô đất cỏ dại đầu tiên và gieo vụ lúa mì đầu mùa.",
+    "objectives": [
+      {
+        "type": "CLEAR_PLOT",
+        "quantity": 3,
+        "label": "Dọn 3 ô đất cỏ dại"
+      },
+      {
+        "type": "PLANT",
+        "targetId": "wheat",
+        "quantity": 5,
+        "label": "Gieo 5 hạt lúa mì"
+      },
+      {
+        "type": "HARVEST",
+        "targetId": "wheat",
+        "quantity": 5,
+        "label": "Thu hoạch 5 lúa mì"
+      }
+    ],
+    "rewards": {
+      "gold": 100,
+      "exp": 50,
+      "items": [
+        { "itemId": "seed_carrot", "quantity": 3 }
+      ],
+      "unlockFeatures": []
+    },
+    "nextQuestIds": ["quest_002"]
+  },
+  {
+    "id": "quest_002",
+    "code": "Q002",
+    "chapterId": "chapter_01",
+    "questType": "STORY",
+    "giverNpcId": "henry",
+    "title": "Bữa ăn đầu tiên",
+    "description": "Thu hoạch những củ cà rốt tươi đầu tiên để bác Henry chuẩn bị bữa tối mừng bạn về thung lũng.",
+    "objectives": [
+      {
+        "type": "HARVEST",
+        "targetId": "carrot",
+        "quantity": 3,
+        "label": "Thu hoạch 3 cà rốt"
+      }
+    ],
+    "rewards": {
+      "gold": 60,
+      "exp": 60,
+      "items": [
+        { "itemId": "seed_carrot", "quantity": 5 }
+      ],
+      "unlockFeatures": []
+    },
+    "nextQuestIds": ["quest_003"]
+  },
+  {
+    "id": "quest_003",
+    "code": "Q003",
+    "chapterId": "chapter_01",
+    "questType": "STORY",
+    "giverNpcId": "henry",
+    "title": "Mở cửa căn nhà",
+    "description": "Thu thập đủ gỗ và đá quanh trang trại rồi sửa lại mái nhà cũ của gia đình.",
+    "objectives": [
+      {
+        "type": "COLLECT",
+        "targetId": "wood",
+        "quantity": 5,
+        "label": "Thu thập 5 gỗ"
+      },
+      {
+        "type": "COLLECT",
+        "targetId": "stone",
+        "quantity": 3,
+        "label": "Thu thập 3 đá"
+      },
+      {
+        "type": "REPAIR",
+        "targetId": "farmhouse",
+        "quantity": 1,
+        "label": "Sửa chữa căn nhà trang trại"
+      }
+    ],
+    "rewards": {
+      "gold": 150,
+      "exp": 100,
+      "items": [],
+      "unlockFeatures": ["basic_decoration"]
+    },
+    "nextQuestIds": ["quest_004"]
+  },
+  {
+    "id": "quest_004",
+    "code": "Q004",
+    "chapterId": "chapter_01",
+    "questType": "STORY",
+    "giverNpcId": "mia",
+    "title": "Quầy hàng của Mia",
+    "description": "Mia rất mừng khi thấy nông sản tươi xuất hiện trở lại! Hãy bán lô nông sản đầu tiên qua quầy hàng của cô ấy.",
+    "objectives": [
+      {
+        "type": "SELL",
+        "targetId": "any_crop",
+        "quantity": 5,
+        "label": "Bán 5 nông sản bất kỳ"
+      }
+    ],
+    "rewards": {
+      "gold": 120,
+      "exp": 80,
+      "items": [
+        { "itemId": "seed_potato", "quantity": 4 }
+      ],
+      "unlockFeatures": ["order_system"]
+    },
+    "nextQuestIds": []
+  }
+]

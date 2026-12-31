@@ -1,0 +1,12 @@
+[
+  { "level": 1, "minXp": 0, "title": "Người mới đến thung lũng" },
+  { "level": 2, "minXp": 60, "title": "Nông dân tập sự" },
+  { "level": 3, "minXp": 150, "title": "Người giữ đất" },
+  { "level": 4, "minXp": 280, "title": "Chủ ruộng cần mẫn" },
+  { "level": 5, "minXp": 450, "title": "Người đánh thức trang trại" },
+  { "level": 6, "minXp": 680, "title": "Bạn của ngôi làng" },
+  { "level": 7, "minXp": 960, "title": "Thương lái miệt vườn" },
+  { "level": 8, "minXp": 1300, "title": "Người gieo hy vọng" },
+  { "level": 9, "minXp": 1700, "title": "Trụ cột khu chợ" },
+  { "level": 10, "minXp": 2200, "title": "Cư dân tiêu biểu Happy Valley" }
+]

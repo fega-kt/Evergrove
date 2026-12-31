@@ -1,0 +1,33 @@
+[
+  {
+    "id": "dlg_henry_intro",
+    "npcId": "henry",
+    "context": "intro",
+    "questId": "quest_001",
+    "lines": [
+      "Chào mừng cháu trở về Happy Valley! Lâu lắm rồi mới thấy căn nhà này có người mở cửa.",
+      "Sau trận bão lớn nhiều năm trước, ruộng vườn cỏ mọc um tùm cả. Cứ từ từ thôi, không có gì phải vội.",
+      "Cháu thử dọn vài ô đất, gieo mấy hạt lúa mì bác mang sẵn đây để khởi động mùa vụ đầu tiên nhé."
+    ]
+  },
+  {
+    "id": "dlg_henry_house",
+    "npcId": "henry",
+    "context": "repair_house",
+    "questId": "quest_003",
+    "lines": [
+      "Ruộng bắt đầu xanh lại rồi đấy! Giờ ta sửa lại mái nhà để tối ngủ đỡ gió lùa nhé.",
+      "Gỗ và đá có thể gom ngay khi dọn đất hoặc mua thêm ở chỗ Mia."
+    ]
+  },
+  {
+    "id": "dlg_mia_welcome",
+    "npcId": "mia",
+    "context": "shop_intro",
+    "questId": "quest_004",
+    "lines": [
+      "Chào hàng xóm mới! Mình là Mia — mình đang cố mở lại khu chợ của thung lũng.",
+      "Bất cứ lúc nào thu hoạch xong, cậu cứ mang nông sản sang quầy mình bán lấy vàng và mua thêm hạt giống mới nhé!"
+    ]
+  }
+]

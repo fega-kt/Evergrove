@@ -1,0 +1,28 @@
+[
+  {
+    "id": "farmhouse",
+    "name": "Căn nhà trang trại",
+    "worldFlagKey": "houseRepaired",
+    "requiredLevel": 1,
+    "costGold": 80,
+    "costItems": [
+      { "itemId": "wood", "quantity": 5 },
+      { "itemId": "stone", "quantity": 3 }
+    ],
+    "unlocksFeature": "basic_decoration",
+    "description": "Khôi phục mái ngói và hiên gỗ cho căn nhà cũ của gia đình."
+  },
+  {
+    "id": "village_market_stall",
+    "name": "Quầy chợ của Mia",
+    "worldFlagKey": "marketRestored",
+    "requiredLevel": 5,
+    "costGold": 250,
+    "costItems": [
+      { "itemId": "wood", "quantity": 10 },
+      { "itemId": "stone", "quantity": 6 }
+    ],
+    "unlocksFeature": "order_system",
+    "description": "Sửa lại quầy hàng đầu tiên để khu chợ làng Happy Valley mở cửa trở lại."
+  }
+]

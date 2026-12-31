@@ -1,0 +1,68 @@
+[
+  {
+    "id": "wheat",
+    "name": "Lúa mì",
+    "seedItemId": "seed_wheat",
+    "harvestItemId": "wheat",
+    "harvestQuantity": 1,
+    "growthDurationSec": 20,
+    "xpReward": 10,
+    "unlockLevel": 1,
+    "colorHex": "#f4d03f"
+  },
+  {
+    "id": "carrot",
+    "name": "Cà rốt",
+    "seedItemId": "seed_carrot",
+    "harvestItemId": "carrot",
+    "harvestQuantity": 1,
+    "growthDurationSec": 45,
+    "xpReward": 16,
+    "unlockLevel": 1,
+    "colorHex": "#e67e22"
+  },
+  {
+    "id": "potato",
+    "name": "Khoai tây",
+    "seedItemId": "seed_potato",
+    "harvestItemId": "potato",
+    "harvestQuantity": 1,
+    "growthDurationSec": 90,
+    "xpReward": 24,
+    "unlockLevel": 2,
+    "colorHex": "#b08253"
+  },
+  {
+    "id": "tomato",
+    "name": "Cà chua",
+    "seedItemId": "seed_tomato",
+    "harvestItemId": "tomato",
+    "harvestQuantity": 1,
+    "growthDurationSec": 150,
+    "xpReward": 36,
+    "unlockLevel": 3,
+    "colorHex": "#c0392b"
+  },
+  {
+    "id": "corn",
+    "name": "Ngô ngọt",
+    "seedItemId": "seed_corn",
+    "harvestItemId": "corn",
+    "harvestQuantity": 1,
+    "growthDurationSec": 240,
+    "xpReward": 50,
+    "unlockLevel": 4,
+    "colorHex": "#d4ac0d"
+  },
+  {
+    "id": "strawberry",
+    "name": "Dâu tây",
+    "seedItemId": "seed_strawberry",
+    "harvestItemId": "strawberry",
+    "harvestQuantity": 1,
+    "growthDurationSec": 360,
+    "xpReward": 75,
+    "unlockLevel": 5,
+    "colorHex": "#e84363"
+  }
+]
