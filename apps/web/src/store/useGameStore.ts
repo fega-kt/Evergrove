@@ -512,6 +512,11 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       if (tool === 'CLEAR') {
         const res = await gameApi.clearPlot(plotIndex);
         soundFx.playClear();
+        gameEventBus.emit('farm:fx', {
+          kind: 'CLEAR',
+          plotIndex,
+          xpGained: res.xpGained,
+        });
         set((s) => ({
           plots: s.plots.map((p) => (p.plotIndex === plotIndex ? res.plot : p)),
           player: res.player,
@@ -545,6 +550,12 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
         const crop = CROPS_BY_ID.get(state.selectedCropId);
         const res = await gameApi.plantCrop(plotIndex, state.selectedCropId);
         soundFx.playPlant();
+        gameEventBus.emit('farm:fx', {
+          kind: 'PLANT',
+          plotIndex,
+          cropId: state.selectedCropId,
+          itemName: crop?.name ?? state.selectedCropId,
+        });
         set((s) => ({
           plots: s.plots.map((p) => (p.plotIndex === plotIndex ? res.plot : p)),
           inventory: res.inventory,
@@ -566,8 +577,19 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       }
 
       if (tool === 'HARVEST') {
+        const harvestedCropId = plot.cropId;
         const res = await gameApi.harvestPlot(plotIndex);
         soundFx.playHarvest();
+        const harvestedItemName =
+          ITEMS_BY_ID.get(res.harvested.itemId)?.name ?? res.harvested.itemId;
+        gameEventBus.emit('farm:fx', {
+          kind: 'HARVEST',
+          plotIndex,
+          cropId: harvestedCropId ?? res.harvested.itemId,
+          itemName: harvestedItemName,
+          quantity: res.harvested.quantity,
+          xpGained: res.xpGained,
+        });
         set((s) => ({
           plots: s.plots.map((p) => (p.plotIndex === plotIndex ? res.plot : p)),
           player: res.player,
@@ -760,6 +782,13 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     set({ livestockBusy: true });
     try {
       const res = await gameApi.buyAnimal(animalType);
+      soundFx.playAnimalSound(animalType, 0.95);
+      const newestSlot = res.animals[res.animals.length - 1]?.slotIndex ?? 0;
+      gameEventBus.emit('animal:fx', {
+        kind: 'BUY',
+        slotIndex: newestSlot,
+        animalType,
+      });
       set({
         animals: res.animals,
         player: res.player,
@@ -785,7 +814,14 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     if (get().livestockBusy) return false;
     set({ livestockBusy: true });
     try {
+      const animalBefore = get().animals.find((a) => a.slotIndex === slotIndex);
       const res = await gameApi.feedAnimal(slotIndex);
+      soundFx.playAnimalSound(animalBefore?.animalType ?? 'chicken', 0.85);
+      gameEventBus.emit('animal:fx', {
+        kind: 'FEED',
+        slotIndex,
+        animalType: animalBefore?.animalType ?? 'chicken',
+      });
       set({
         animals: res.animals,
         player: res.player,
@@ -811,8 +847,20 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     const prevQuests = get().quests;
     set({ livestockBusy: true });
     try {
+      const animalBefore = get().animals.find((a) => a.slotIndex === slotIndex);
       const res = await gameApi.collectAnimal(slotIndex);
       soundFx.playHarvest();
+      soundFx.playAnimalSound(animalBefore?.animalType ?? 'chicken', 0.85);
+      if (res.collected) {
+        gameEventBus.emit('animal:fx', {
+          kind: 'COLLECT',
+          slotIndex,
+          animalType: animalBefore?.animalType ?? 'chicken',
+          itemName: ITEMS_BY_ID.get(res.collected.itemId)?.name ?? res.collected.itemId,
+          quantity: res.collected.quantity,
+          xpGained: res.xpGained,
+        });
+      }
       set({
         animals: res.animals,
         player: res.player,
@@ -1286,6 +1334,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       return;
     }
     set({ autoFarmBusy: true });
+    const prevPlots = state.plots;
     try {
       const res = await gameApi.runAutoFarm(state.selectedCropId);
       const nowLabel = new Date().toLocaleTimeString('vi-VN', {
@@ -1299,6 +1348,28 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
         message: entry.message,
         timeText: nowLabel,
       }));
+
+      // Emit flying crop animations for any plot harvested during Auto-Farm
+      const nextByIdx = new Map(res.snapshot.plots.map((p) => [p.plotIndex, p]));
+      for (const prev of prevPlots) {
+        const next = nextByIdx.get(prev.plotIndex);
+        if (
+          prev.state === PlotState.GROWING &&
+          prev.cropId &&
+          next &&
+          (next.state !== PlotState.GROWING || next.plantedAt !== prev.plantedAt)
+        ) {
+          const cropDef = CROPS_BY_ID.get(prev.cropId);
+          gameEventBus.emit('farm:fx', {
+            kind: 'HARVEST',
+            plotIndex: prev.plotIndex,
+            cropId: prev.cropId,
+            itemName: cropDef?.name ?? prev.cropId,
+            quantity: 1,
+            xpGained: cropDef?.xpReward,
+          });
+        }
+      }
 
       set((s) => ({
         ...applySnapshot(res.snapshot),

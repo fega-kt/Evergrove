@@ -39,10 +39,13 @@ const STRATEGIES: { id: AutoFarmCropStrategy; label: string; desc: string }[] = 
 const MODULE_ITEMS: { key: keyof AutoFarmModulesConfigDto; label: string }[] = [
   { key: 'farm', label: 'Nông trại (dọn/gieo/thu)' },
   { key: 'livestock', label: 'Chăn nuôi (thu & cho ăn)' },
+  { key: 'buyAnimals', label: 'Tự mua vật nuôi (Gà & Bò)' },
   { key: 'forest', label: 'Rừng & Hồ câu cá' },
   { key: 'mountain', label: 'Đào mỏ phía Bắc' },
   { key: 'orders', label: 'Giao đơn hàng Mia' },
   { key: 'craft', label: 'Chế tác theo Quest' },
+  { key: 'upgrades', label: 'Sửa công trình & Nâng cấp' },
+  { key: 'socialQuests', label: 'Nói chuyện & Tặng quà Quest' },
   { key: 'claimRewards', label: 'Nhận Quest / Ngày / Thành tựu' },
 ];
 
@@ -55,6 +58,8 @@ const CATEGORY_STYLE: Record<AutoFarmActionCategory, string> = {
   CRAFT: 'bg-emerald-400/20 text-emerald-200',
   ORDER: 'bg-sky-400/20 text-sky-200',
   QUEST: 'bg-fuchsia-400/20 text-fuchsia-200',
+  UPGRADE: 'bg-indigo-400/25 text-indigo-200',
+  SOCIAL: 'bg-rose-400/25 text-rose-200',
 };
 
 const GOLD_RESERVE_PRESETS = [0, 100, 300, 500, 1000] as const;

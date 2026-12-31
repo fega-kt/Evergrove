@@ -25,6 +25,14 @@ export class BootScene extends Phaser.Scene {
     this.load.image('festival-stage', '/assets/sprites/festival-stage.png');
     this.load.image('animal-chicken', '/assets/sprites/animal-chicken.png');
     this.load.image('animal-cow', '/assets/sprites/animal-cow.png');
+    this.load.spritesheet('animal-chicken-sheet', '/assets/sprites/animal-chicken-sheet.png', {
+      frameWidth: 192,
+      frameHeight: 192,
+    });
+    this.load.spritesheet('animal-cow-sheet', '/assets/sprites/animal-cow-sheet.png', {
+      frameWidth: 220,
+      frameHeight: 220,
+    });
     this.load.image('tree-oak', '/assets/sprites/tree-oak.png');
     this.load.image('village-gate', '/assets/sprites/village-gate.png');
   }
@@ -35,7 +43,67 @@ export class BootScene extends Phaser.Scene {
     this.createCropTextures();
     this.createDecorationTextures();
     this.createFxTextures();
+    this.createAnimalAnimations();
     this.scene.start('FarmScene');
+  }
+
+  private createAnimalAnimations(): void {
+    if (!this.anims.exists('chicken-walk')) {
+      this.anims.create({
+        key: 'chicken-walk',
+        frames: [
+          { key: 'animal-chicken-sheet', frame: 1 },
+          { key: 'animal-chicken-sheet', frame: 0 },
+          { key: 'animal-chicken-sheet', frame: 2 },
+          { key: 'animal-chicken-sheet', frame: 0 },
+        ],
+        frameRate: 7.5,
+        repeat: -1,
+      });
+    }
+    if (!this.anims.exists('chicken-peck')) {
+      this.anims.create({
+        key: 'chicken-peck',
+        frames: [
+          { key: 'animal-chicken-sheet', frame: 0 },
+          { key: 'animal-chicken-sheet', frame: 3 },
+          { key: 'animal-chicken-sheet', frame: 3 },
+          { key: 'animal-chicken-sheet', frame: 0 },
+          { key: 'animal-chicken-sheet', frame: 3 },
+          { key: 'animal-chicken-sheet', frame: 0 },
+        ],
+        frameRate: 5,
+        repeat: 0,
+      });
+    }
+    if (!this.anims.exists('cow-walk')) {
+      this.anims.create({
+        key: 'cow-walk',
+        frames: [
+          { key: 'animal-cow-sheet', frame: 1 },
+          { key: 'animal-cow-sheet', frame: 0 },
+          { key: 'animal-cow-sheet', frame: 2 },
+          { key: 'animal-cow-sheet', frame: 0 },
+        ],
+        frameRate: 5.5,
+        repeat: -1,
+      });
+    }
+    if (!this.anims.exists('cow-graze')) {
+      this.anims.create({
+        key: 'cow-graze',
+        frames: [
+          { key: 'animal-cow-sheet', frame: 0 },
+          { key: 'animal-cow-sheet', frame: 3 },
+          { key: 'animal-cow-sheet', frame: 3 },
+          { key: 'animal-cow-sheet', frame: 3 },
+          { key: 'animal-cow-sheet', frame: 3 },
+          { key: 'animal-cow-sheet', frame: 0 },
+        ],
+        frameRate: 2.2,
+        repeat: 0,
+      });
+    }
   }
 
   private drawIsoDiamond(

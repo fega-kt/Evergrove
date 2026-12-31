@@ -7,5 +7,6 @@ import { WorldService } from './world.service';
   imports: [InventoryModule],
   controllers: [WorldController],
   providers: [WorldService],
+  exports: [WorldService],
 })
 export class WorldModule {}

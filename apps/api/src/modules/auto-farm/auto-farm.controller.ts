@@ -62,6 +62,18 @@ class AutoFarmModulesPatchDto {
   @IsOptional()
   @IsBoolean()
   claimRewards?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  upgrades?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  buyAnimals?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  socialQuests?: boolean;
 }
 
 class UpdateAutoFarmConfigDto {

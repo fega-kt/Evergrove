@@ -261,6 +261,101 @@ class CozySoundEngine {
       type: 'sine',
     });
   }
+
+  /** Only returns true if user has already unlocked Web Audio (safe for ambient sounds) */
+  isAmbientReady(): boolean {
+    return !this.muted && this.ctx !== null && this.ctx.state === 'running';
+  }
+
+  /** Cozy playful chicken "cục tác!" cluck */
+  playChickenCluck(volumeScale = 1): void {
+    const ctx = this.getContext();
+    if (!ctx) return;
+    const syllables = [
+      { offset: 0, startFreq: 640, peakFreq: 980, endFreq: 520, dur: 0.085, gain: 0.11 },
+      { offset: 0.105, startFreq: 720, peakFreq: 1180, endFreq: 610, dur: 0.105, gain: 0.13 },
+    ];
+    for (const s of syllables) {
+      const t0 = ctx.currentTime + s.offset;
+      const osc = ctx.createOscillator();
+      const filter = ctx.createBiquadFilter();
+      const amp = ctx.createGain();
+
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(s.startFreq, t0);
+      osc.frequency.exponentialRampToValueAtTime(s.peakFreq, t0 + s.dur * 0.42);
+      osc.frequency.exponentialRampToValueAtTime(s.endFreq, t0 + s.dur);
+
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(1050, t0);
+      filter.Q.setValueAtTime(1.8, t0);
+
+      const g = s.gain * volumeScale;
+      amp.gain.setValueAtTime(0.0001, t0);
+      amp.gain.linearRampToValueAtTime(g, t0 + 0.015);
+      amp.gain.exponentialRampToValueAtTime(0.0001, t0 + s.dur);
+
+      osc.connect(filter);
+      filter.connect(amp);
+      amp.connect(ctx.destination);
+      osc.start(t0);
+      osc.stop(t0 + s.dur + 0.02);
+    }
+  }
+
+  /** Warm gentle cow "ùm bòòò~" moo */
+  playCowMoo(volumeScale = 1): void {
+    const ctx = this.getContext();
+    if (!ctx) return;
+    const t0 = ctx.currentTime;
+    const duration = 0.56;
+
+    const oscA = ctx.createOscillator();
+    const oscB = ctx.createOscillator();
+    const filter = ctx.createBiquadFilter();
+    const amp = ctx.createGain();
+
+    oscA.type = 'sawtooth';
+    oscB.type = 'triangle';
+
+    oscA.frequency.setValueAtTime(128, t0);
+    oscA.frequency.linearRampToValueAtTime(152, t0 + 0.18);
+    oscA.frequency.exponentialRampToValueAtTime(108, t0 + duration);
+
+    oscB.frequency.setValueAtTime(129.5, t0);
+    oscB.frequency.linearRampToValueAtTime(153.5, t0 + 0.18);
+    oscB.frequency.exponentialRampToValueAtTime(109, t0 + duration);
+
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(280, t0);
+    filter.frequency.linearRampToValueAtTime(480, t0 + 0.16);
+    filter.frequency.exponentialRampToValueAtTime(210, t0 + duration);
+    filter.Q.setValueAtTime(3.2, t0);
+
+    const g = 0.095 * volumeScale;
+    amp.gain.setValueAtTime(0.0001, t0);
+    amp.gain.linearRampToValueAtTime(g, t0 + 0.07);
+    amp.gain.setValueAtTime(g * 0.9, t0 + duration * 0.6);
+    amp.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
+
+    oscA.connect(filter);
+    oscB.connect(filter);
+    filter.connect(amp);
+    amp.connect(ctx.destination);
+
+    oscA.start(t0);
+    oscB.start(t0);
+    oscA.stop(t0 + duration + 0.03);
+    oscB.stop(t0 + duration + 0.03);
+  }
+
+  playAnimalSound(animalType: string, volumeScale = 1): void {
+    if (animalType === 'cow') {
+      this.playCowMoo(volumeScale);
+    } else {
+      this.playChickenCluck(volumeScale);
+    }
+  }
 }
 
 export const soundFx = new CozySoundEngine();

@@ -22,11 +22,14 @@ import {
 } from '@happy-valley/shared';
 import {
   ANIMALS_BY_ID,
+  BUILDINGS_BY_ID,
+  CHARACTERS_BY_ID,
   CROPS_BY_ID,
+  DECORATION_ITEM_IDS,
   GAME_DATA,
   ITEMS_BY_ID,
   QUESTS_BY_ID,
-  RECIPES_BY_ID,
+  TOOL_TIERS_BY_TIER,
   type CropDef,
 } from '@happy-valley/game-data';
 import { Player, type PlayerDocument } from '../../database/schemas';
@@ -36,8 +39,11 @@ import { GameStateService } from '../game/game-state.service';
 import { LivestockService } from '../livestock/livestock.service';
 import { MountainService } from '../mountain/mountain.service';
 import { OrderService } from '../order/order.service';
+import { RelationshipService } from '../relationship/relationship.service';
 import { ShopService } from '../shop/shop.service';
+import { DialogueService } from '../story/dialogue.service';
 import { QuestEngineService } from '../story/quest-engine.service';
+import { WorldService } from '../world/world.service';
 
 const VALID_STRATEGIES: ReadonlySet<AutoFarmCropStrategy> = new Set([
   'QUEST_FIRST',
@@ -69,6 +75,9 @@ export class AutoFarmService {
     private readonly orderService: OrderService,
     private readonly forestService: ForestService,
     private readonly mountainService: MountainService,
+    private readonly worldService: WorldService,
+    private readonly dialogueService: DialogueService,
+    private readonly relationshipService: RelationshipService,
     private readonly questEngine: QuestEngineService,
   ) {}
 
@@ -136,6 +145,18 @@ export class AutoFarmService {
           typeof rawMods.claimRewards === 'boolean'
             ? rawMods.claimRewards
             : DEFAULT_AUTO_FARM_CONFIG.enabledModules.claimRewards,
+        upgrades:
+          typeof rawMods.upgrades === 'boolean'
+            ? rawMods.upgrades
+            : DEFAULT_AUTO_FARM_CONFIG.enabledModules.upgrades,
+        buyAnimals:
+          typeof rawMods.buyAnimals === 'boolean'
+            ? rawMods.buyAnimals
+            : DEFAULT_AUTO_FARM_CONFIG.enabledModules.buyAnimals,
+        socialQuests:
+          typeof rawMods.socialQuests === 'boolean'
+            ? rawMods.socialQuests
+            : DEFAULT_AUTO_FARM_CONFIG.enabledModules.socialQuests,
       },
       cropStrategy: strategy,
       fixedCropId,
@@ -946,6 +967,281 @@ export class AutoFarmService {
 
         for (const [cropName, count] of plantedSummary.entries()) {
           log('FARM', `Gieo ${count} ${cropName}`);
+        }
+      }
+    }
+
+    // 9b. Full-Auto Social Quests (TALK_NPC & GIFT_NPC for active quests)
+    if (config.enabledModules.socialQuests) {
+      const activeQuestsNow = snapshot.quests.filter((q) => q.status === QuestStatus.ACTIVE);
+      for (const q of activeQuestsNow) {
+        const def = QUESTS_BY_ID.get(q.questId);
+        if (!def) continue;
+
+        for (const obj of def.objectives) {
+          const key = makeObjectiveKey(obj.type, obj.targetId);
+          const rem = Math.max(0, obj.quantity - (q.progress[key] ?? 0));
+          if (rem <= 0) continue;
+
+          if (obj.type === GameplayEventType.TALK_NPC && obj.targetId) {
+            // Respect NPC unlock visibility
+            if (obj.targetId === 'jack' && !snapshot.player.worldState.jackReturned) continue;
+            if (
+              obj.targetId === 'luna' &&
+              !snapshot.player.worldState.forestUnlocked &&
+              snapshot.player.level < 5
+            ) {
+              continue;
+            }
+            try {
+              await this.dialogueService.getDialogueForNpc(playerId, obj.targetId, true);
+              const npcName = CHARACTERS_BY_ID.get(obj.targetId)?.name ?? obj.targetId;
+              log('SOCIAL', `Trò chuyện với ${npcName} (${def.code})`);
+            } catch {
+              // ignore
+            }
+          } else if (obj.type === GameplayEventType.GIFT_NPC) {
+            const targetNpcId =
+              obj.targetId && obj.targetId !== '*' ? obj.targetId : 'henry';
+            const npcDef = CHARACTERS_BY_ID.get(targetNpcId);
+            const giftableCategories = new Set([
+              'CROP',
+              'ANIMAL_PRODUCT',
+              'FORAGE',
+              'FISH',
+              'CRAFTED',
+            ]);
+
+            let gifted = 0;
+            while (gifted < rem) {
+              // Prefer favorite item first, else any owned giftable item
+              const favCandidate = npcDef?.favoriteItemIds.find(
+                (id) => (ownedMap.get(id) ?? 0) >= 1,
+              );
+              const anyCandidate = Array.from(ownedMap.entries()).find(([id, qty]) => {
+                if (qty < 1) return false;
+                const itemDef = ITEMS_BY_ID.get(id);
+                return Boolean(itemDef && giftableCategories.has(itemDef.category));
+              })?.[0];
+              const pickId = favCandidate ?? anyCandidate;
+              if (!pickId) break;
+
+              try {
+                await this.relationshipService.giftNpc(playerId, targetNpcId, pickId);
+                ownedMap.set(pickId, (ownedMap.get(pickId) ?? 1) - 1);
+                gifted++;
+                const itemName = ITEMS_BY_ID.get(pickId)?.name ?? pickId;
+                log('SOCIAL', `Tặng ${itemName} cho ${npcDef?.name ?? targetNpcId}`);
+              } catch {
+                break;
+              }
+            }
+          }
+        }
+      }
+    }
+
+    // 9c. Full-Auto Building Repairs, Tool Upgrades & Quest Decorations
+    if (config.enabledModules.upgrades) {
+      const activeRepairIds = new Set<string>();
+      let needsToolUpgradeQuest = false;
+      let neededDecorationsCount = 0;
+      const collectMaterialNeeds = new Map<string, number>();
+
+      for (const q of snapshot.quests) {
+        if (q.status !== QuestStatus.ACTIVE) continue;
+        const def = QUESTS_BY_ID.get(q.questId);
+        if (!def) continue;
+        for (const obj of def.objectives) {
+          const key = makeObjectiveKey(obj.type, obj.targetId);
+          const rem = Math.max(0, obj.quantity - (q.progress[key] ?? 0));
+          if (rem <= 0) continue;
+          if (obj.type === GameplayEventType.REPAIR && obj.targetId) {
+            activeRepairIds.add(obj.targetId);
+          } else if (obj.type === GameplayEventType.UPGRADE_TOOL) {
+            needsToolUpgradeQuest = true;
+          } else if (obj.type === GameplayEventType.PLACE_DECORATION) {
+            neededDecorationsCount = Math.max(neededDecorationsCount, obj.quantity);
+          } else if (obj.type === GameplayEventType.COLLECT && obj.targetId) {
+            collectMaterialNeeds.set(obj.targetId, obj.quantity);
+          }
+        }
+      }
+
+      // Buy missing wood/stone from Mia if needed for an active COLLECT or REPAIR quest
+      if (config.autoBuySeeds) {
+        const buyableMaterials = ['wood', 'stone'];
+        for (const matId of buyableMaterials) {
+          let requiredQty = collectMaterialNeeds.get(matId) ?? 0;
+          for (const bId of activeRepairIds) {
+            const b = BUILDINGS_BY_ID.get(bId);
+            const c = b?.costItems.find((ci) => ci.itemId === matId);
+            if (c) requiredQty = Math.max(requiredQty, c.quantity);
+          }
+          const owned = ownedMap.get(matId) ?? 0;
+          const missing = Math.max(0, requiredQty - owned);
+          const matDef = ITEMS_BY_ID.get(matId);
+          if (missing > 0 && matDef?.buyPrice && currentGold >= matDef.buyPrice) {
+            const affordable = Math.min(missing, Math.floor(currentGold / matDef.buyPrice));
+            if (affordable > 0) {
+              try {
+                const res = await this.shopService.buyItem(playerId, matId, affordable);
+                currentGold = res.player.gold;
+                ownedMap.set(matId, owned + affordable);
+                log('SHOP', `Mua ${affordable} ${matDef.name} để sửa công trình`);
+              } catch {
+                // ignore
+              }
+            }
+          }
+        }
+      }
+
+      // Auto-repair eligible buildings (prioritize quest buildings first)
+      const orderedBuildings = [...GAME_DATA.buildings].sort((a, b) => {
+        const aQuest = activeRepairIds.has(a.id) ? 0 : 1;
+        const bQuest = activeRepairIds.has(b.id) ? 0 : 1;
+        return aQuest - bQuest || a.requiredLevel - b.requiredLevel;
+      });
+      for (const b of orderedBuildings) {
+        if (snapshot.player.worldState[b.worldFlagKey]) continue;
+        if (snapshot.player.level < b.requiredLevel) continue;
+        const isQuestTarget = activeRepairIds.has(b.id);
+        const usableGold = isQuestTarget
+          ? currentGold
+          : Math.max(0, currentGold - config.minGoldReserve);
+        if (usableGold < b.costGold) continue;
+        const hasItems = b.costItems.every((c) => (ownedMap.get(c.itemId) ?? 0) >= c.quantity);
+        if (!hasItems) continue;
+
+        try {
+          const res = await this.worldService.repairBuilding(playerId, b.id);
+          currentGold = res.player.gold;
+          for (const c of b.costItems) {
+            ownedMap.set(c.itemId, Math.max(0, (ownedMap.get(c.itemId) ?? 0) - c.quantity));
+          }
+          snapshot.player = res.player;
+          log('UPGRADE', `Khôi phục ${b.name}`);
+        } catch {
+          // ignore
+        }
+      }
+
+      // Auto-upgrade tools at Jack's Forge
+      if (snapshot.player.worldState.forgeRestored) {
+        const nextTier = TOOL_TIERS_BY_TIER.get((snapshot.player.toolTier ?? 1) + 1);
+        if (nextTier) {
+          const usableGold = needsToolUpgradeQuest
+            ? currentGold
+            : Math.max(0, currentGold - config.minGoldReserve);
+          const hasItems = nextTier.costItems.every(
+            (c) => (ownedMap.get(c.itemId) ?? 0) >= c.quantity,
+          );
+          if (usableGold >= nextTier.costGold && hasItems) {
+            try {
+              const res = await this.mountainService.upgradeTool(playerId);
+              currentGold = res.player.gold;
+              for (const c of nextTier.costItems) {
+                ownedMap.set(c.itemId, Math.max(0, (ownedMap.get(c.itemId) ?? 0) - c.quantity));
+              }
+              snapshot.player = res.player;
+              log('UPGRADE', `Nâng cấp ${nextTier.name}`);
+            } catch {
+              // ignore
+            }
+          }
+        }
+      }
+
+      // Auto-buy & place decorations for active PLACE_DECORATION quests
+      if (neededDecorationsCount > (snapshot.player.placedDecorations?.length ?? 0)) {
+        const placedSet = new Set(snapshot.player.placedDecorations ?? []);
+        for (const decoId of DECORATION_ITEM_IDS) {
+          if (placedSet.size >= neededDecorationsCount) break;
+          if (placedSet.has(decoId)) continue;
+          const def = ITEMS_BY_ID.get(decoId);
+          if (!def || def.unlockLevel > snapshot.player.level) continue;
+
+          let owned = ownedMap.get(decoId) ?? 0;
+          if (owned < 1 && config.autoBuySeeds && def.buyPrice && currentGold >= def.buyPrice) {
+            try {
+              const buyRes = await this.shopService.buyItem(playerId, decoId, 1);
+              currentGold = buyRes.player.gold;
+              owned = 1;
+              ownedMap.set(decoId, 1);
+              log('SHOP', `Mua trang trí ${def.name}`);
+            } catch {
+              continue;
+            }
+          }
+          if (owned >= 1) {
+            try {
+              const decRes = await this.mountainService.toggleDecoration(playerId, decoId);
+              placedSet.add(decoId);
+              snapshot.player = decRes.player;
+              log('UPGRADE', `Đặt trang trí ${def.name}`);
+            } catch {
+              // ignore
+            }
+          }
+        }
+      }
+    }
+
+    // 9d. Full-Auto Buy Livestock (balance up to 2 Chickens + 2 Cows when Barn is built)
+    if (
+      config.enabledModules.buyAnimals &&
+      snapshot.player.worldState.barnBuilt &&
+      snapshot.animals.length < 4
+    ) {
+      const chickensOwned = snapshot.animals.filter((a) => a.animalType === 'chicken').length;
+      const cowsOwned = snapshot.animals.filter((a) => a.animalType === 'cow').length;
+
+      let desiredType: 'chicken' | 'cow' | null = null;
+      let urgentForQuest = false;
+
+      // Check if active quest needs eggs or milk
+      for (const q of snapshot.quests) {
+        if (q.status !== QuestStatus.ACTIVE) continue;
+        const def = QUESTS_BY_ID.get(q.questId);
+        if (!def) continue;
+        for (const obj of def.objectives) {
+          if (obj.type !== GameplayEventType.COLLECT_ANIMAL) continue;
+          if (obj.targetId === 'egg' && chickensOwned === 0) {
+            desiredType = 'chicken';
+            urgentForQuest = true;
+          } else if (obj.targetId === 'milk' && cowsOwned === 0 && snapshot.player.level >= 3) {
+            desiredType = 'cow';
+            urgentForQuest = true;
+          }
+        }
+      }
+
+      if (!desiredType) {
+        if (chickensOwned < 2) {
+          desiredType = 'chicken';
+        } else if (cowsOwned < 2 && snapshot.player.level >= 3) {
+          desiredType = 'cow';
+        }
+      }
+
+      if (desiredType) {
+        const animalDef = ANIMALS_BY_ID.get(desiredType);
+        const usableGold = urgentForQuest
+          ? currentGold
+          : Math.max(0, currentGold - config.minGoldReserve);
+        if (
+          animalDef &&
+          snapshot.player.level >= animalDef.unlockLevel &&
+          usableGold >= animalDef.buyPrice
+        ) {
+          try {
+            const res = await this.livestockService.buyAnimal(playerId, desiredType);
+            currentGold = res.player.gold;
+            log('LIVESTOCK', `Mua thêm 1 ${animalDef.name}`);
+          } catch {
+            // ignore
+          }
         }
       }
     }

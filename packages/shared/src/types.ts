@@ -428,6 +428,9 @@ export interface AutoFarmModulesConfigDto {
   orders: boolean;
   craft: boolean;
   claimRewards: boolean;
+  upgrades: boolean;
+  buyAnimals: boolean;
+  socialQuests: boolean;
 }
 
 export interface AutoFarmConfigDto {
@@ -450,7 +453,9 @@ export type AutoFarmActionCategory =
   | 'MINE'
   | 'CRAFT'
   | 'ORDER'
-  | 'QUEST';
+  | 'QUEST'
+  | 'UPGRADE'
+  | 'SOCIAL';
 
 export interface AutoFarmActionEntryDto {
   category: AutoFarmActionCategory;
@@ -476,6 +481,9 @@ export const DEFAULT_AUTO_FARM_CONFIG: AutoFarmConfigDto = {
     orders: true,
     craft: true,
     claimRewards: true,
+    upgrades: true,
+    buyAnimals: true,
+    socialQuests: true,
   },
   cropStrategy: 'QUEST_FIRST',
   fixedCropId: 'wheat',

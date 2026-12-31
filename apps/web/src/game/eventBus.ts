@@ -4,6 +4,22 @@ export interface GameEventMap {
   'npc:clicked': { npcId: string };
   'input:lock': { locked: boolean };
   'autofarm:plots': { plotIndices: number[] };
+  'farm:fx': {
+    kind: 'HARVEST' | 'PLANT' | 'CLEAR';
+    plotIndex: number;
+    cropId?: string | null;
+    itemName?: string;
+    quantity?: number;
+    xpGained?: number;
+  };
+  'animal:fx': {
+    kind: 'COLLECT' | 'FEED' | 'BUY';
+    slotIndex: number;
+    animalType: string;
+    itemName?: string;
+    quantity?: number;
+    xpGained?: number;
+  };
 }
 
 type EventKey = keyof GameEventMap;
