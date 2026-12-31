@@ -503,6 +503,29 @@ export class FarmScene extends Phaser.Scene {
 
         this.walkPlayerTo(col - 0.55, row + 0.35, () => {
           const latest = useGameStore.getState();
+          const currentPlot = latest.plots.find((p) => p.plotIndex === plot.plotIndex);
+          if (!currentPlot) return;
+
+          // Auto-harvest ripe crops on click regardless of which tool is selected
+          const isCropReady =
+            currentPlot.state === PlotState.GROWING &&
+            Boolean(currentPlot.harvestableAt) &&
+            Date.parse(currentPlot.harvestableAt!) <= Date.now() + latest.serverTimeOffsetMs;
+
+          if (isCropReady) {
+            void latest.performPlotAction(plot.plotIndex, 'HARVEST').then((ok) => {
+              if (ok) {
+                this.playPlotActionBurst(pos.x, pos.y - 12, 'HARVEST');
+              }
+            });
+            return;
+          }
+
+          // Clicking a still-growing crop with Clear/Plant just opens its countdown inspector cleanly
+          if (currentPlot.state === PlotState.GROWING && latest.selectedTool !== 'HARVEST') {
+            return;
+          }
+
           if (latest.selectedTool === 'INSPECT') return;
           const toolUsed = latest.selectedTool;
           void latest.performPlotAction(plot.plotIndex, toolUsed).then((ok) => {
