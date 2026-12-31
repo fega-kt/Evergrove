@@ -3,7 +3,18 @@ import { z } from 'zod';
 export const ItemSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
-  category: z.enum(['SEED', 'CROP', 'ANIMAL_PRODUCT', 'MATERIAL', 'DECORATION', 'TOOL']),
+  category: z.enum([
+    'SEED',
+    'CROP',
+    'ANIMAL_PRODUCT',
+    'FORAGE',
+    'FISH',
+    'ORE',
+    'CRAFTED',
+    'MATERIAL',
+    'DECORATION',
+    'TOOL',
+  ]),
   buyPrice: z.number().int().min(0).nullable(),
   sellPrice: z.number().int().min(0).nullable(),
   unlockLevel: z.number().int().min(1).default(1),
@@ -43,7 +54,15 @@ export type AnimalDef = z.infer<typeof AnimalSchema>;
 export const BuildingSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
-  worldFlagKey: z.enum(['houseRepaired', 'barnBuilt', 'villageUnlocked', 'marketRestored']),
+  worldFlagKey: z.enum([
+    'houseRepaired',
+    'barnBuilt',
+    'villageUnlocked',
+    'marketRestored',
+    'bridgeRepaired',
+    'forgeRestored',
+    'festivalHeld',
+  ]),
   requiredLevel: z.number().int().min(1),
   costGold: z.number().int().min(0),
   costItems: z.array(
@@ -101,6 +120,13 @@ export const QuestObjectiveSchema = z.object({
     'REPAIR',
     'TALK_NPC',
     'CRAFT',
+    'FORAGE',
+    'FISH',
+    'DISCOVER_BOTANICAL',
+    'MINE',
+    'UPGRADE_TOOL',
+    'PLACE_DECORATION',
+    'CLAIM_DAILY',
   ]),
   targetId: z.string().min(1).optional(),
   quantity: z.number().int().min(1),
@@ -146,11 +172,101 @@ export const DialogueEntrySchema = z.object({
 });
 export type DialogueEntryDef = z.infer<typeof DialogueEntrySchema>;
 
+export const ForageEntrySchema = z.object({
+  itemId: z.string().min(1),
+  rarity: z.enum(['COMMON', 'UNCOMMON', 'RARE']),
+  weight: z.number().int().min(1),
+  xpReward: z.number().int().min(1),
+  habitat: z.string().min(1),
+});
+export type ForageEntryDef = z.infer<typeof ForageEntrySchema>;
+
+export const FishEntrySchema = z.object({
+  itemId: z.string().min(1),
+  rarity: z.enum(['COMMON', 'UNCOMMON', 'RARE']),
+  weight: z.number().int().min(1),
+  xpReward: z.number().int().min(1),
+  sizeRangeCm: z.tuple([z.number().int().min(1), z.number().int().min(1)]),
+});
+export type FishEntryDef = z.infer<typeof FishEntrySchema>;
+
+export const MineOreEntrySchema = z.object({
+  itemId: z.string().min(1),
+  rarity: z.enum(['COMMON', 'UNCOMMON', 'RARE']),
+  weight: z.number().int().min(1),
+  xpReward: z.number().int().min(1),
+  veinNote: z.string().min(1),
+});
+export type MineOreEntryDef = z.infer<typeof MineOreEntrySchema>;
+
+export const RecipeSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1),
+  outputItemId: z.string().min(1),
+  outputQuantity: z.number().int().min(1).default(1),
+  requiredLevel: z.number().int().min(1).default(1),
+  requiresForge: z.boolean().default(true),
+  xpReward: z.number().int().min(1),
+  ingredients: z
+    .array(
+      z.object({
+        itemId: z.string().min(1),
+        quantity: z.number().int().min(1),
+      }),
+    )
+    .min(1),
+  description: z.string().min(1),
+});
+export type RecipeDef = z.infer<typeof RecipeSchema>;
+
+export const ToolTierSchema = z.object({
+  tier: z.number().int().min(1),
+  name: z.string().min(1),
+  growthSpeedBonusPct: z.number().int().min(0).max(60),
+  doubleHarvestChancePct: z.number().int().min(0).max(100),
+  costGold: z.number().int().min(0),
+  costItems: z.array(
+    z.object({
+      itemId: z.string().min(1),
+      quantity: z.number().int().min(1),
+    }),
+  ),
+  description: z.string().min(1),
+});
+export type ToolTierDef = z.infer<typeof ToolTierSchema>;
+
+export const AchievementSchema = z.object({
+  id: z.string().min(1),
+  title: z.string().min(1),
+  description: z.string().min(1),
+  metric: z.enum([
+    'totalHarvests',
+    'totalForages',
+    'totalFishCaught',
+    'totalMines',
+    'totalCrafts',
+    'totalOrdersDelivered',
+    'discoveredCount',
+    'decorationsPlaced',
+    'festivalHeld',
+  ]),
+  target: z.number().int().min(1),
+  rewardGold: z.number().int().min(0),
+  rewardXp: z.number().int().min(0),
+});
+export type AchievementDef = z.infer<typeof AchievementSchema>;
+
 export const GameDataBundleSchema = z.object({
   items: z.array(ItemSchema),
   crops: z.array(CropSchema),
   animals: z.array(AnimalSchema),
   buildings: z.array(BuildingSchema),
+  forageables: z.array(ForageEntrySchema),
+  fish: z.array(FishEntrySchema),
+  ores: z.array(MineOreEntrySchema),
+  recipes: z.array(RecipeSchema),
+  toolTiers: z.array(ToolTierSchema),
+  achievements: z.array(AchievementSchema),
   levels: z.array(LevelSchema),
   characters: z.array(CharacterSchema),
   chapters: z.array(ChapterSchema),

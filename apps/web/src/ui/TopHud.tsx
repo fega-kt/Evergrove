@@ -1,12 +1,19 @@
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { computeLevelProgress } from '@happy-valley/shared';
+import { computeLevelProgress, FeatureKey } from '@happy-valley/shared';
 import { LEVELS } from '@happy-valley/game-data';
 import { fetchApiHealth } from '../api/health';
+import { soundFx } from '../game/sound';
 import { useGameStore } from '../store/useGameStore';
 
 export function TopHud() {
   const player = useGameStore((s) => s.player);
+  const canAutoFarm = useGameStore((s) => s.enabledFeatures.includes(FeatureKey.AUTO_FARM));
+  const autoFarmEnabled = useGameStore((s) => s.autoFarmEnabled);
+  const autoFarmBusy = useGameStore((s) => s.autoFarmBusy);
+  const toggleAutoFarm = useGameStore((s) => s.toggleAutoFarm);
   const openModal = useGameStore((s) => s.openModal);
+  const [muted, setMuted] = useState(() => soundFx.isMuted());
 
   const xp = player?.xp ?? 0;
   const gold = player?.gold ?? 0;
@@ -23,19 +30,29 @@ export function TopHud() {
     retry: 1,
   });
 
-  const apiLabel = healthQuery.isLoading
-    ? 'Đang kiểm tra API...'
+  const statusLabel = healthQuery.isLoading
+    ? 'Đang kết nối...'
     : healthQuery.isError
-      ? 'Mất kết nối API'
+      ? 'Ngoại tuyến'
       : healthQuery.data?.database.connected
-        ? 'API + MongoDB Atlas OK'
-        : 'API OK · DB chưa kết nối';
+        ? 'Trực tuyến'
+        : 'Đang đồng bộ...';
 
-  const apiTone = healthQuery.isError
+  const statusDotClass = healthQuery.isError
+    ? 'bg-rose-400'
+    : healthQuery.data?.database.connected
+      ? 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.85)]'
+      : 'bg-amber-400 animate-pulse';
+
+  const statusTone = healthQuery.isError
     ? 'border-rose-400/50 bg-rose-950/80 text-rose-200'
     : healthQuery.data?.database.connected
-      ? 'border-emerald-400/50 bg-emerald-950/80 text-emerald-200'
+      ? 'border-emerald-400/45 bg-emerald-950/80 text-emerald-200'
       : 'border-amber-400/50 bg-amber-950/80 text-amber-200';
+
+  const handleToggleSound = () => {
+    setMuted(soundFx.toggleMuted());
+  };
 
   return (
     <header className="pointer-events-none fixed top-3 right-3 left-3 z-20 flex flex-wrap items-start justify-between gap-3">
@@ -78,19 +95,72 @@ export function TopHud() {
       </div>
 
       <div className="pointer-events-auto flex items-center gap-2">
+        {canAutoFarm && (
+          <div className="flex items-center overflow-hidden rounded-full border border-amber-300/45 bg-stone-900/85 shadow backdrop-blur">
+            <button
+              type="button"
+              onClick={toggleAutoFarm}
+              title="Bật/tắt Auto-Cày thông minh"
+              className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold transition ${
+                autoFarmEnabled
+                  ? 'bg-lime-400/95 text-stone-950 hover:bg-lime-300'
+                  : 'text-amber-200 hover:bg-stone-800'
+              }`}
+            >
+              <span
+                className={`inline-block h-2 w-2 rounded-full ${
+                  autoFarmEnabled
+                    ? autoFarmBusy
+                      ? 'bg-emerald-950 animate-ping'
+                      : 'bg-emerald-900 animate-pulse'
+                    : 'bg-amber-300'
+                }`}
+              />
+              <span>{autoFarmEnabled ? '⚡ Auto: BẬT' : '⚡ Auto-Cày'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => openModal('AUTO_FARM')}
+              title="Cài đặt chiến lược & nhật ký Auto-Cày"
+              aria-label="Cài đặt Auto-Cày"
+              className="border-l border-amber-300/30 px-2.5 py-1.5 text-xs text-amber-200 transition hover:bg-stone-800"
+            >
+              ⚙
+            </button>
+          </div>
+        )}
+
+        <button
+          type="button"
+          onClick={handleToggleSound}
+          title={muted ? 'Bật âm thanh' : 'Tắt âm thanh'}
+          aria-label={muted ? 'Bật âm thanh' : 'Tắt âm thanh'}
+          className="flex h-8 w-8 items-center justify-center rounded-full border border-amber-300/35 bg-stone-900/85 text-sm text-amber-200 shadow backdrop-blur transition hover:bg-stone-800"
+        >
+          {muted ? '🔇' : '🔊'}
+        </button>
+
         {player && (
           <button
             type="button"
             onClick={() => openModal('ACCOUNT')}
+            title={player.isGuest ? 'Liên kết tài khoản' : (player.email ?? player.username)}
             className="rounded-full border border-amber-300/40 bg-stone-900/85 px-3 py-1.5 text-xs font-semibold text-amber-200 shadow backdrop-blur transition hover:bg-stone-800"
           >
-            {player.isGuest ? 'Khách · Lưu tài khoản' : player.email ?? player.username}
+            {player.isGuest ? 'Khách · Lưu tài khoản' : player.username}
           </button>
         )}
+
         <div
-          className={`rounded-full border px-3 py-1.5 text-xs font-medium shadow backdrop-blur ${apiTone}`}
+          title={
+            healthQuery.data?.database.connected
+              ? 'Máy chủ và dữ liệu đang hoạt động ổn định'
+              : statusLabel
+          }
+          className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium shadow backdrop-blur ${statusTone}`}
         >
-          {apiLabel}
+          <span className={`inline-block h-2 w-2 rounded-full ${statusDotClass}`} />
+          <span>{statusLabel}</span>
         </div>
       </div>
     </header>

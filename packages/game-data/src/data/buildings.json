@@ -37,5 +37,46 @@
     ],
     "unlocksFeature": "order_system",
     "description": "Khôi phục quầy chợ sọc đỏ bên lối vào làng để đón cư dân quay lại."
+  },
+  {
+    "id": "forest_bridge",
+    "name": "Cây cầu gỗ phía Đông",
+    "worldFlagKey": "bridgeRepaired",
+    "requiredLevel": 4,
+    "costGold": 260,
+    "costItems": [
+      { "itemId": "wood", "quantity": 8 },
+      { "itemId": "stone", "quantity": 5 }
+    ],
+    "unlocksFeature": "fishing_lake",
+    "description": "Sửa lại cây cầu gỗ bắc qua con suối rừng để mở lối ra Hồ câu cá và khám phá sâu hơn cùng Luna."
+  },
+  {
+    "id": "blacksmith_forge",
+    "name": "Lò rèn của Jack",
+    "worldFlagKey": "forgeRestored",
+    "requiredLevel": 6,
+    "costGold": 380,
+    "costItems": [
+      { "itemId": "wood", "quantity": 8 },
+      { "itemId": "stone", "quantity": 8 }
+    ],
+    "unlocksFeature": "mountain_mining",
+    "description": "Khôi phục Lò rèn gia đình ở phía Bắc để mở Mỏ khoáng sản, nâng cấp nông cụ và chế tác cao cấp."
+  },
+  {
+    "id": "festival_stage",
+    "name": "Quảng trường Lễ hội Mùa màng",
+    "worldFlagKey": "festivalHeld",
+    "requiredLevel": 8,
+    "costGold": 650,
+    "costItems": [
+      { "itemId": "wood", "quantity": 10 },
+      { "itemId": "stone", "quantity": 8 },
+      { "itemId": "artisan_bread", "quantity": 1 },
+      { "itemId": "lavender_oil", "quantity": 1 }
+    ],
+    "unlocksFeature": "harvest_festival_live",
+    "description": "Dự án cộng đồng lớn nhất Happy Valley — dựng sân khấu gỗ, cờ hoa và đèn lồng cho Lễ hội Mùa màng!"
   }
 ]

@@ -103,6 +103,30 @@ export class WorldService {
         if (building.unlocksFeature) {
           setFields[`worldState.flags.${building.unlocksFeature}`] = true;
         }
+        if (building.id === 'forest_bridge') {
+          setFields['worldState.forestUnlocked'] = true;
+        }
+        if (building.id === 'blacksmith_forge') {
+          setFields['worldState.mountainUnlocked'] = true;
+        }
+
+        const updateDoc: Record<string, unknown> = {
+          $inc: { gold: -building.costGold },
+          $set: setFields,
+        };
+        if (building.id === 'forest_bridge') {
+          updateDoc.$addToSet = {
+            'worldState.unlockedZones': { $each: ['forest', 'forest_lake'] },
+          };
+        } else if (building.id === 'blacksmith_forge') {
+          updateDoc.$addToSet = {
+            'worldState.unlockedZones': 'mountain',
+          };
+        } else if (building.id === 'festival_stage') {
+          updateDoc.$addToSet = {
+            'worldState.unlockedZones': 'festival',
+          };
+        }
 
         const updatedPlayer = await this.playerModel.findOneAndUpdate(
           {
@@ -110,10 +134,7 @@ export class WorldService {
             [`worldState.${building.worldFlagKey}`]: { $ne: true },
             gold: { $gte: building.costGold },
           },
-          {
-            $inc: { gold: -building.costGold },
-            $set: setFields,
-          },
+          updateDoc,
           { new: true },
         );
 

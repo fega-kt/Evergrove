@@ -1,0 +1,30 @@
+[
+  {
+    "itemId": "copper_ore",
+    "rarity": "COMMON",
+    "weight": 46,
+    "xpReward": 24,
+    "veinNote": "Mạch đồng lộ thiên ven triền núi phía Bắc"
+  },
+  {
+    "itemId": "iron_ore",
+    "rarity": "COMMON",
+    "weight": 32,
+    "xpReward": 34,
+    "veinNote": "Vách đá trầm tích sâu trong hầm mỏ cũ"
+  },
+  {
+    "itemId": "silver_ore",
+    "rarity": "UNCOMMON",
+    "weight": 16,
+    "xpReward": 52,
+    "veinNote": "Ánh bạc lấp lánh giữa khe đá lạnh"
+  },
+  {
+    "itemId": "mountain_crystal",
+    "rarity": "RARE",
+    "weight": 6,
+    "xpReward": 90,
+    "veinNote": "Tinh thể pha lê trong suốt hình thành qua hàng trăm năm"
+  }
+]

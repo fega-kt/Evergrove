@@ -1,0 +1,166 @@
+[
+  {
+    "id": "quest_026",
+    "code": "Q026",
+    "chapterId": "chapter_05",
+    "questType": "STORY",
+    "giverNpcId": "henry",
+    "title": "Chuẩn bị Lễ hội Mùa màng",
+    "description": "Cả thung lũng đang rộn ràng chuẩn bị cho Lễ hội Mùa màng đầu tiên! Hãy nướng 2 Bánh mì quê thơm và đặt 1 món trang trí lên trang trại.",
+    "objectives": [
+      {
+        "type": "CRAFT",
+        "targetId": "artisan_bread",
+        "quantity": 2,
+        "label": "Chế tác 2 Bánh mì quê thơm"
+      },
+      {
+        "type": "PLACE_DECORATION",
+        "quantity": 1,
+        "label": "Đặt 1 vật trang trí lên trang trại"
+      }
+    ],
+    "rewards": {
+      "gold": 550,
+      "exp": 420,
+      "items": [
+        { "itemId": "wood", "quantity": 6 },
+        { "itemId": "stone", "quantity": 4 }
+      ],
+      "unlockFeatures": []
+    },
+    "nextQuestIds": ["quest_027"]
+  },
+  {
+    "id": "quest_027",
+    "code": "Q027",
+    "chapterId": "chapter_05",
+    "questType": "STORY",
+    "giverNpcId": "mia",
+    "title": "Sắc màu Happy Valley",
+    "description": "Trang hoàng trang trại thật rực rỡ bằng 2 món trang trí và bán 5 sản phẩm để gây quỹ cho lễ hội!",
+    "objectives": [
+      {
+        "type": "PLACE_DECORATION",
+        "quantity": 2,
+        "label": "Đặt ít nhất 2 vật trang trí trên trang trại"
+      },
+      {
+        "type": "SELL",
+        "quantity": 5,
+        "label": "Bán 5 sản phẩm tại Quầy Mia"
+      }
+    ],
+    "rewards": {
+      "gold": 620,
+      "exp": 480,
+      "items": [
+        { "itemId": "lavender", "quantity": 2 },
+        { "itemId": "golden_herb", "quantity": 1 }
+      ],
+      "unlockFeatures": []
+    },
+    "nextQuestIds": ["quest_028"]
+  },
+  {
+    "id": "quest_028",
+    "code": "Q028",
+    "chapterId": "chapter_05",
+    "questType": "STORY",
+    "giverNpcId": "luna",
+    "title": "Tình thân cộng đồng",
+    "description": "Tặng 3 món quà gửi lời mời lễ hội tới cư dân và hoàn thành 1 Nhiệm vụ Hàng ngày trong bảng Lễ hội.",
+    "objectives": [
+      {
+        "type": "GIFT_NPC",
+        "quantity": 3,
+        "label": "Tặng 3 món quà cho cư dân"
+      },
+      {
+        "type": "CLAIM_DAILY",
+        "quantity": 1,
+        "label": "Hoàn thành & nhận 1 Nhiệm vụ Hàng ngày"
+      }
+    ],
+    "rewards": {
+      "gold": 700,
+      "exp": 540,
+      "items": [
+        { "itemId": "artisan_bread", "quantity": 1 },
+        { "itemId": "lavender_oil", "quantity": 1 }
+      ],
+      "unlockFeatures": []
+    },
+    "nextQuestIds": ["quest_029"]
+  },
+  {
+    "id": "quest_029",
+    "code": "Q029",
+    "chapterId": "chapter_05",
+    "questType": "STORY",
+    "giverNpcId": "henry",
+    "title": "Dự án cộng đồng: Quảng trường Lễ hội",
+    "description": "Mọi thứ đã sẵn sàng! Hãy dựng Quảng trường Lễ hội Mùa màng trong bảng Công trình để thắp sáng cả thung lũng!",
+    "objectives": [
+      {
+        "type": "REPAIR",
+        "targetId": "festival_stage",
+        "quantity": 1,
+        "label": "Hoàn thành Quảng trường Lễ hội Mùa màng"
+      }
+    ],
+    "rewards": {
+      "gold": 1200,
+      "exp": 850,
+      "items": [
+        { "itemId": "deco_fountain", "quantity": 1 }
+      ],
+      "unlockFeatures": ["harvest_festival_live"]
+    },
+    "nextQuestIds": ["quest_030"]
+  },
+  {
+    "id": "quest_030",
+    "code": "Q030",
+    "chapterId": "chapter_05",
+    "questType": "STORY",
+    "giverNpcId": "mia",
+    "title": "Đêm hội Mùa màng Happy Valley",
+    "description": "Lễ hội Mùa màng đầu tiên sau nhiều năm đã chính thức khai hội! Hãy trò chuyện chia vui cùng Bác Henry, Mia, Jack và Luna.",
+    "objectives": [
+      {
+        "type": "TALK_NPC",
+        "targetId": "henry",
+        "quantity": 1,
+        "label": "Chia vui cùng Bác Henry"
+      },
+      {
+        "type": "TALK_NPC",
+        "targetId": "mia",
+        "quantity": 1,
+        "label": "Chia vui cùng Mia"
+      },
+      {
+        "type": "TALK_NPC",
+        "targetId": "jack",
+        "quantity": 1,
+        "label": "Chia vui cùng Thợ rèn Jack"
+      },
+      {
+        "type": "TALK_NPC",
+        "targetId": "luna",
+        "quantity": 1,
+        "label": "Chia vui cùng Luna"
+      }
+    ],
+    "rewards": {
+      "gold": 2000,
+      "exp": 1200,
+      "items": [
+        { "itemId": "deco_windmill", "quantity": 1 }
+      ],
+      "unlockFeatures": ["happy_valley_legend"]
+    },
+    "nextQuestIds": []
+  }
+]

@@ -1,0 +1,74 @@
+[
+  {
+    "id": "ach_first_harvester",
+    "title": "Nông dân cần mẫn",
+    "description": "Thu hoạch tổng cộng 15 vụ nông sản trên trang trại.",
+    "metric": "totalHarvests",
+    "target": 15,
+    "rewardGold": 180,
+    "rewardXp": 120
+  },
+  {
+    "id": "ach_forest_botanist",
+    "title": "Nhà thực vật học",
+    "description": "Khám phá ít nhất 4 loài trong Sổ tay thực vật & sinh vật hồ của Luna.",
+    "metric": "discoveredCount",
+    "target": 4,
+    "rewardGold": 260,
+    "rewardXp": 180
+  },
+  {
+    "id": "ach_lake_angler",
+    "title": "Cần thủ hồ rừng",
+    "description": "Câu thành công 5 con cá tại Hồ rừng phía Đông.",
+    "metric": "totalFishCaught",
+    "target": 5,
+    "rewardGold": 280,
+    "rewardXp": 190
+  },
+  {
+    "id": "ach_mountain_miner",
+    "title": "Thợ mỏ núi Bắc",
+    "description": "Khai thác 6 lần tại các mạch quặng Vùng núi phía Bắc.",
+    "metric": "totalMines",
+    "target": 6,
+    "rewardGold": 340,
+    "rewardXp": 230
+  },
+  {
+    "id": "ach_master_crafter",
+    "title": "Nghệ nhân chế tác",
+    "description": "Chế biến thành công 5 sản phẩm thủ công tại Xưởng & Lò rèn.",
+    "metric": "totalCrafts",
+    "target": 5,
+    "rewardGold": 420,
+    "rewardXp": 280
+  },
+  {
+    "id": "ach_valley_merchant",
+    "title": "Thương gia thung lũng",
+    "description": "Giao thành công 8 đơn hàng tại Bảng đơn của Mia.",
+    "metric": "totalOrdersDelivered",
+    "target": 8,
+    "rewardGold": 450,
+    "rewardXp": 300
+  },
+  {
+    "id": "ach_cozy_decorator",
+    "title": "Nghệ sĩ trang trí",
+    "description": "Đặt ít nhất 3 món trang trí làm đẹp cho trang trại.",
+    "metric": "decorationsPlaced",
+    "target": 3,
+    "rewardGold": 500,
+    "rewardXp": 320
+  },
+  {
+    "id": "ach_harvest_festival",
+    "title": "Ngôi sao Lễ hội Mùa màng",
+    "description": "Hoàn thành Quảng trường Lễ hội và thắp sáng Lễ hội Mùa màng Happy Valley.",
+    "metric": "festivalHeld",
+    "target": 1,
+    "rewardGold": 1000,
+    "rewardXp": 650
+  }
+]

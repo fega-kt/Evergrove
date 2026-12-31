@@ -8,5 +8,20 @@
   { "level": 7, "minXp": 960, "title": "Thương lái miệt vườn" },
   { "level": 8, "minXp": 1300, "title": "Người gieo hy vọng" },
   { "level": 9, "minXp": 1700, "title": "Trụ cột khu chợ" },
-  { "level": 10, "minXp": 2200, "title": "Cư dân tiêu biểu Happy Valley" }
+  { "level": 10, "minXp": 2200, "title": "Cư dân tiêu biểu Happy Valley" },
+  { "level": 11, "minXp": 2800, "title": "Người gác bìa rừng" },
+  { "level": 12, "minXp": 3500, "title": "Nhà sưu tầm thảo mộc" },
+  { "level": 13, "minXp": 4300, "title": "Cần thủ hồ rừng" },
+  { "level": 14, "minXp": 5200, "title": "Người ươm mầm bản địa" },
+  { "level": 15, "minXp": 6200, "title": "Bạn đồng hành của Luna" },
+  { "level": 16, "minXp": 7350, "title": "Người nối lại cầu gỗ" },
+  { "level": 17, "minXp": 8650, "title": "Học giả thung lũng xanh" },
+  { "level": 18, "minXp": 10100, "title": "Bậc thầy mùa màng" },
+  { "level": 19, "minXp": 11700, "title": "Người gìn giữ khu rừng" },
+  { "level": 20, "minXp": 13500, "title": "Nhà thám hiểm núi Bắc" },
+  { "level": 22, "minXp": 16500, "title": "Thợ rèn đồng hành" },
+  { "level": 25, "minXp": 21500, "title": "Chủ xưởng thủ công" },
+  { "level": 30, "minXp": 30000, "title": "Trụ cột giao thương" },
+  { "level": 36, "minXp": 42000, "title": "Ngôi sao Lễ hội Mùa màng" },
+  { "level": 40, "minXp": 52000, "title": "Huyền thoại Happy Valley" }
 ]

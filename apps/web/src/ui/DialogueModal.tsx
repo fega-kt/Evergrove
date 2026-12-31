@@ -2,11 +2,13 @@ import { useEffect, useState } from 'react';
 import { QuestStatus } from '@happy-valley/shared';
 import { CHARACTERS_BY_ID, ITEMS_BY_ID, QUESTS_BY_ID } from '@happy-valley/game-data';
 import { useGameStore } from '../store/useGameStore';
+import { ItemIcon } from './ItemIcon';
 
 const NPC_PORTRAITS: Record<string, string> = {
   henry: '/assets/sprites/npc-henry.png',
   mia: '/assets/sprites/npc-mia.png',
   jack: '/assets/sprites/npc-jack.png',
+  luna: '/assets/sprites/npc-luna.png',
 };
 
 export function DialogueModal() {
@@ -57,7 +59,11 @@ export function DialogueModal() {
       (entry) =>
         entry.quantity > 0 &&
         entry.def &&
-        (entry.def.category === 'CROP' || entry.def.category === 'ANIMAL_PRODUCT'),
+        (entry.def.category === 'CROP' ||
+          entry.def.category === 'ANIMAL_PRODUCT' ||
+          entry.def.category === 'FORAGE' ||
+          entry.def.category === 'FISH' ||
+          entry.def.category === 'CRAFTED'),
     );
 
   const handleNext = () => {
@@ -153,6 +159,26 @@ export function DialogueModal() {
                 </button>
               )}
 
+              {activeDialogue.npcId === 'luna' && (
+                <button
+                  type="button"
+                  onClick={() => openModal('FOREST')}
+                  className="rounded-xl bg-teal-400 px-3.5 py-2 text-xs font-bold text-stone-950 shadow transition hover:bg-teal-300"
+                >
+                  Khu rừng &amp; Hồ cá
+                </button>
+              )}
+
+              {activeDialogue.npcId === 'jack' && (
+                <button
+                  type="button"
+                  onClick={() => openModal('MOUNTAIN')}
+                  className="rounded-xl bg-orange-400 px-3.5 py-2 text-xs font-bold text-stone-950 shadow transition hover:bg-orange-300"
+                >
+                  Lò rèn &amp; Mỏ
+                </button>
+              )}
+
               <button
                 type="button"
                 onClick={handleNext}
@@ -167,7 +193,7 @@ export function DialogueModal() {
         {showGiftTray && (
           <div className="rounded-2xl border border-rose-300/30 bg-stone-950/75 p-3">
             <div className="mb-2 flex items-center justify-between text-xs text-rose-200">
-              <span>Chọn nông sản / trứng / sữa để tặng {character.name}:</span>
+              <span>Chọn nông sản / thảo mộc / cá / trứng sữa để tặng {character.name}:</span>
               <span className="text-[11px] text-stone-400">Món yêu thích +25đ · Thường +12đ</span>
             </div>
             {giftableItems.length === 0 ? (
@@ -182,9 +208,12 @@ export function DialogueModal() {
                     type="button"
                     disabled={giftBusy}
                     onClick={() => void giftNpc(activeDialogue.npcId, itemId)}
-                    className="rounded-xl border border-stone-700 bg-stone-800 px-3 py-1.5 text-xs font-semibold text-amber-100 transition hover:border-rose-300 hover:bg-stone-700 disabled:opacity-40"
+                    className="flex items-center gap-1.5 rounded-xl border border-stone-700 bg-stone-800 px-2.5 py-1.5 text-xs font-semibold text-amber-100 transition hover:border-rose-300 hover:bg-stone-700 disabled:opacity-40"
                   >
-                    {def?.name ?? itemId} (×{quantity})
+                    <ItemIcon itemId={itemId} size="xs" />
+                    <span>
+                      {def?.name ?? itemId} (×{quantity})
+                    </span>
                   </button>
                 ))}
               </div>

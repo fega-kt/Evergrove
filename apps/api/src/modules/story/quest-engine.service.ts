@@ -17,6 +17,7 @@ import {
   type PlayerQuestDto,
 } from '@happy-valley/shared';
 import {
+  BOTANICAL_ITEM_IDS,
   BUILDINGS_BY_ID,
   ITEMS_BY_ID,
   QUESTS_BY_ID,
@@ -116,6 +117,9 @@ export class QuestEngineService {
 
     const ownedMap = new Map(items.map((i) => [i.itemId, i.quantity]));
     const clearedWeedsCount = Math.max(0, INITIAL_WEED_PLOTS - remainingWeeds);
+    const discoveredBotanicalCount = (player?.discoveredItems ?? []).filter((id) =>
+      (BOTANICAL_ITEM_IDS as readonly string[]).includes(id),
+    ).length;
 
     for (const doc of activeQuests) {
       const def = QUESTS_BY_ID.get(doc.questId);
@@ -133,6 +137,14 @@ export class QuestEngineService {
           synced = Math.min(obj.quantity, Math.max(current, owned));
         } else if (obj.type === GameplayEventType.CLEAR_PLOT) {
           synced = Math.min(obj.quantity, Math.max(current, clearedWeedsCount));
+        } else if (obj.type === GameplayEventType.DISCOVER_BOTANICAL) {
+          synced = Math.min(obj.quantity, Math.max(current, discoveredBotanicalCount));
+        } else if (obj.type === GameplayEventType.UPGRADE_TOOL) {
+          const upgradesDone = Math.max(0, (player?.toolTier ?? 1) - 1);
+          synced = Math.min(obj.quantity, Math.max(current, upgradesDone));
+        } else if (obj.type === GameplayEventType.PLACE_DECORATION) {
+          const placedCount = player?.placedDecorations?.length ?? 0;
+          synced = Math.min(obj.quantity, Math.max(current, placedCount));
         } else if (obj.type === GameplayEventType.REPAIR && obj.targetId && player?.worldState) {
           const building = BUILDINGS_BY_ID.get(obj.targetId);
           if (building && Boolean(player.worldState[building.worldFlagKey])) {
@@ -207,6 +219,7 @@ export class QuestEngineService {
     }
 
     const playerObjectId = new Types.ObjectId(playerId);
+    await this.gameStateService.recordGameplayStatsAndDaily(playerObjectId, events);
     const activeQuests = await this.playerQuestModel.find({
       playerId: playerObjectId,
       status: QuestStatus.ACTIVE,

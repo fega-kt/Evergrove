@@ -1,14 +1,30 @@
 import { useState } from 'react';
 import { ITEMS_BY_ID } from '@happy-valley/game-data';
 import { useGameStore } from '../store/useGameStore';
+import { ItemIcon } from './ItemIcon';
 
-type InventoryTab = 'ALL' | 'SEED' | 'CROP' | 'ANIMAL_PRODUCT' | 'MATERIAL';
+type InventoryTab =
+  | 'ALL'
+  | 'SEED'
+  | 'CROP'
+  | 'ANIMAL_PRODUCT'
+  | 'FORAGE'
+  | 'FISH'
+  | 'ORE'
+  | 'CRAFTED'
+  | 'DECORATION'
+  | 'MATERIAL';
 
 const TABS: { id: InventoryTab; label: string }[] = [
   { id: 'ALL', label: 'Tất cả' },
   { id: 'SEED', label: 'Hạt giống' },
   { id: 'CROP', label: 'Nông sản' },
   { id: 'ANIMAL_PRODUCT', label: 'Trứng & Sữa' },
+  { id: 'FORAGE', label: 'Thảo mộc' },
+  { id: 'FISH', label: 'Cá hồ' },
+  { id: 'ORE', label: 'Khoáng sản' },
+  { id: 'CRAFTED', label: 'Thủ công' },
+  { id: 'DECORATION', label: 'Trang trí' },
   { id: 'MATERIAL', label: 'Vật liệu' },
 ];
 
@@ -38,7 +54,7 @@ export function InventoryModal() {
           <div>
             <h2 className="text-lg font-bold text-amber-200">Kho đồ trang trại</h2>
             <p className="text-xs text-stone-400">
-              Dữ liệu được đồng bộ trực tiếp từ MongoDB
+              Nông sản, hạt giống, thảo mộc, cá, khoáng sản &amp; vật phẩm của trang trại
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -92,10 +108,7 @@ export function InventoryModal() {
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-center gap-2.5">
-                        <span
-                          className="h-7 w-7 shrink-0 rounded-xl border border-white/20 shadow-inner"
-                          style={{ backgroundColor: def.colorHex }}
-                        />
+                        <ItemIcon itemId={itemId} size="md" />
                         <div>
                           <div className="text-sm font-bold text-amber-50">{def.name}</div>
                           <div className="text-[11px] text-stone-400">{def.description}</div>

@@ -1,0 +1,36 @@
+[
+  {
+    "tier": 1,
+    "name": "Nông cụ Gỗ cơ bản",
+    "growthSpeedBonusPct": 0,
+    "doubleHarvestChancePct": 0,
+    "costGold": 0,
+    "costItems": [],
+    "description": "Bộ cuốc và bình tưới gỗ cũ của gia đình, đủ dùng cho những mùa vụ đầu tiên."
+  },
+  {
+    "tier": 2,
+    "name": "Nông cụ Đồng rèn",
+    "growthSpeedBonusPct": 15,
+    "doubleHarvestChancePct": 10,
+    "costGold": 320,
+    "costItems": [
+      { "itemId": "copper_ore", "quantity": 4 },
+      { "itemId": "wood", "quantity": 4 }
+    ],
+    "description": "Jack rèn lại lưỡi cuốc bằng đồng chắc chắn: giảm 15% thời gian cây lớn và 10% cơ hội thu hoạch x2."
+  },
+  {
+    "tier": 3,
+    "name": "Nông cụ Bạc Pha Lê",
+    "growthSpeedBonusPct": 30,
+    "doubleHarvestChancePct": 25,
+    "costGold": 650,
+    "costItems": [
+      { "itemId": "iron_ore", "quantity": 4 },
+      { "itemId": "silver_ore", "quantity": 3 },
+      { "itemId": "mountain_crystal", "quantity": 1 }
+    ],
+    "description": "Tuyệt tác của Lò rèn Jack: giảm 30% thời gian cây chín và 25% cơ hội thu hoạch nhân đôi sản lượng!"
+  }
+]

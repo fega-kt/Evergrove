@@ -1,10 +1,17 @@
 import { create } from 'zustand';
 import {
+  DEFAULT_AUTO_FARM_CONFIG,
+  FeatureKey,
   PlotState,
   QuestStatus,
+  type AutoFarmActionCategory,
+  type AutoFarmConfigDto,
+  type DailyQuestDto,
   type FarmPlotDto,
+  type ForestStateDto,
   type GameStateSnapshotDto,
   type InventoryItemDto,
+  type MountainStateDto,
   type NpcDialogueResponseDto,
   type NpcRelationshipDto,
   type PlayerAnimalDto,
@@ -13,15 +20,21 @@ import {
   type PlayerQuestDto,
 } from '@happy-valley/shared';
 import {
+  ACHIEVEMENTS_BY_ID,
   ANIMALS_BY_ID,
   BUILDINGS_BY_ID,
   CHARACTERS_BY_ID,
   CROPS_BY_ID,
+  FOREST_SPOTS,
   ITEMS_BY_ID,
+  MINE_NODES,
   QUESTS_BY_ID,
+  RECIPES_BY_ID,
+  TOOL_TIERS_BY_TIER,
 } from '@happy-valley/game-data';
 import { ApiError, gameApi, getStoredToken, setStoredToken } from '../api/client';
 import { gameEventBus } from '../game/eventBus';
+import { soundFx } from '../game/sound';
 
 export type FarmTool = 'INSPECT' | 'CLEAR' | 'PLANT' | 'HARVEST';
 export type ActiveModal =
@@ -32,7 +45,26 @@ export type ActiveModal =
   | 'QUESTS'
   | 'BUILDINGS'
   | 'LIVESTOCK'
-  | 'ORDERS';
+  | 'ORDERS'
+  | 'FOREST'
+  | 'MOUNTAIN'
+  | 'FESTIVAL'
+  | 'AUTO_FARM';
+
+export interface AutoFarmLogItem {
+  id: number;
+  category: AutoFarmActionCategory;
+  message: string;
+  timeText: string;
+}
+
+export interface ForestFindRecord {
+  kind: 'FORAGE' | 'FISH';
+  itemId: string;
+  xpGained: number;
+  isNewDiscovery: boolean;
+  at: number;
+}
 
 export interface ToastMessage {
   id: number;
@@ -46,12 +78,16 @@ interface GameStoreState {
   authError: string | null;
 
   player: PlayerDto | null;
+  enabledFeatures: string[];
   plots: FarmPlotDto[];
   inventory: InventoryItemDto[];
   quests: PlayerQuestDto[];
   animals: PlayerAnimalDto[];
   orders: PlayerOrderDto[];
   relationships: NpcRelationshipDto[];
+  forest: ForestStateDto;
+  mountain: MountainStateDto;
+  dailyQuests: DailyQuestDto[];
   serverTimeOffsetMs: number;
 
   selectedPlotIndex: number | null;
@@ -66,6 +102,18 @@ interface GameStoreState {
   livestockBusy: boolean;
   orderBusySlot: number | null;
   giftBusy: boolean;
+  forestBusy: boolean;
+  mountainBusy: boolean;
+  festivalBusy: boolean;
+  autoFarmEnabled: boolean;
+  autoFarmBusy: boolean;
+  autoFarmConfig: AutoFarmConfigDto;
+  autoFarmConfigBusy: boolean;
+  autoFarmLogs: AutoFarmLogItem[];
+  autoFarmSessionGold: number;
+  autoFarmSessionXp: number;
+  autoFarmNextDueSec: number | null;
+  lastForestFind: ForestFindRecord | null;
   toast: ToastMessage | null;
 
   bootstrapSession: () => Promise<void>;
@@ -97,6 +145,40 @@ interface GameStoreState {
   deliverOrder: (slotIndex: number) => Promise<boolean>;
   refreshOrder: (slotIndex: number) => Promise<boolean>;
   giftNpc: (npcId: string, itemId: string) => Promise<boolean>;
+  forageSpot: (spotIndex: number) => Promise<boolean>;
+  fishAtLake: () => Promise<boolean>;
+  mineNode: (nodeIndex: number) => Promise<boolean>;
+  craftRecipe: (recipeId: string) => Promise<boolean>;
+  upgradeTool: () => Promise<boolean>;
+  toggleDecoration: (decorationId: string) => Promise<boolean>;
+  claimAchievement: (achievementId: string) => Promise<boolean>;
+  claimDailyQuest: (dailyId: string) => Promise<boolean>;
+  toggleAutoFarm: () => void;
+  runAutoFarmCycle: (manual?: boolean) => Promise<void>;
+  loadAutoFarmConfig: () => Promise<void>;
+  updateAutoFarmConfig: (patch: Partial<AutoFarmConfigDto>) => Promise<void>;
+  resetAutoFarmLogs: () => void;
+}
+
+function createEmptyMountainState(): MountainStateDto {
+  return {
+    nodes: MINE_NODES.map((n) => ({
+      nodeIndex: n.nodeIndex,
+      name: n.name,
+      readyAt: null,
+    })),
+  };
+}
+
+function createEmptyForestState(): ForestStateDto {
+  return {
+    spots: FOREST_SPOTS.map((s) => ({
+      spotIndex: s.spotIndex,
+      name: s.name,
+      readyAt: null,
+    })),
+    fishingReadyAt: null,
+  };
 }
 
 function createBackdropPlots(): FarmPlotDto[] {
@@ -113,6 +195,7 @@ function createBackdropPlots(): FarmPlotDto[] {
 
 let toastTimer: number | undefined;
 let toastSeq = 0;
+let autoLogSeq = 0;
 
 function computeOffset(serverTimeIso: string): number {
   const parsed = Date.parse(serverTimeIso);
@@ -137,12 +220,16 @@ function applySnapshot(snapshot: GameStateSnapshotDto) {
     authBusy: false,
     authError: null,
     player: snapshot.player,
+    enabledFeatures: snapshot.enabledFeatures ?? [],
     plots: snapshot.plots,
     inventory: snapshot.inventory,
     quests: snapshot.quests,
     animals: snapshot.animals ?? [],
     orders: snapshot.orders ?? [],
     relationships: snapshot.relationships ?? [],
+    forest: snapshot.forest ?? createEmptyForestState(),
+    mountain: snapshot.mountain ?? createEmptyMountainState(),
+    dailyQuests: snapshot.dailyQuests ?? [],
     serverTimeOffsetMs: computeOffset(snapshot.serverTime),
   };
 }
@@ -167,12 +254,16 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
   authError: null,
 
   player: null,
+  enabledFeatures: [],
   plots: createBackdropPlots(),
   inventory: [],
   quests: [],
   animals: [],
   orders: [],
   relationships: [],
+  forest: createEmptyForestState(),
+  mountain: createEmptyMountainState(),
+  dailyQuests: [],
   serverTimeOffsetMs: 0,
 
   selectedPlotIndex: null,
@@ -187,6 +278,18 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
   livestockBusy: false,
   orderBusySlot: null,
   giftBusy: false,
+  forestBusy: false,
+  mountainBusy: false,
+  festivalBusy: false,
+  autoFarmEnabled: false,
+  autoFarmBusy: false,
+  autoFarmConfig: DEFAULT_AUTO_FARM_CONFIG,
+  autoFarmConfigBusy: false,
+  autoFarmLogs: [],
+  autoFarmSessionGold: 0,
+  autoFarmSessionXp: 0,
+  autoFarmNextDueSec: null,
+  lastForestFind: null,
   toast: null,
 
   showToast: (text, tone = 'info') => {
@@ -218,6 +321,9 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       const snapshot = await gameApi.fetchGameState();
       set(applySnapshot(snapshot));
       syncCanvasInputLock(get());
+      if (snapshot.enabledFeatures?.includes(FeatureKey.AUTO_FARM)) {
+        void get().loadAutoFarmConfig();
+      }
     } catch (error) {
       if (error instanceof ApiError && error.status === 401) {
         setStoredToken(null);
@@ -258,6 +364,9 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       setStoredToken(res.accessToken);
       set({ ...applySnapshot(res.snapshot), activeModal: null });
       syncCanvasInputLock(get());
+      if (res.snapshot.enabledFeatures?.includes(FeatureKey.AUTO_FARM)) {
+        void get().loadAutoFarmConfig();
+      }
       get().showToast(`Đã tải trang trại của ${res.snapshot.player.username}!`, 'success');
     } catch (error) {
       set({
@@ -309,12 +418,24 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     set({
       authStatus: 'unauthenticated',
       player: null,
+      enabledFeatures: [],
       plots: createBackdropPlots(),
       inventory: [],
       quests: [],
       animals: [],
       orders: [],
       relationships: [],
+      forest: createEmptyForestState(),
+      mountain: createEmptyMountainState(),
+      dailyQuests: [],
+      autoFarmEnabled: false,
+      autoFarmBusy: false,
+      autoFarmConfig: DEFAULT_AUTO_FARM_CONFIG,
+      autoFarmLogs: [],
+      autoFarmSessionGold: 0,
+      autoFarmSessionXp: 0,
+      autoFarmNextDueSec: null,
+      lastForestFind: null,
       selectedPlotIndex: null,
       activeModal: null,
       activeDialogue: null,
@@ -390,6 +511,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     try {
       if (tool === 'CLEAR') {
         const res = await gameApi.clearPlot(plotIndex);
+        soundFx.playClear();
         set((s) => ({
           plots: s.plots.map((p) => (p.plotIndex === plotIndex ? res.plot : p)),
           player: res.player,
@@ -422,6 +544,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       if (tool === 'PLANT') {
         const crop = CROPS_BY_ID.get(state.selectedCropId);
         const res = await gameApi.plantCrop(plotIndex, state.selectedCropId);
+        soundFx.playPlant();
         set((s) => ({
           plots: s.plots.map((p) => (p.plotIndex === plotIndex ? res.plot : p)),
           inventory: res.inventory,
@@ -444,6 +567,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
 
       if (tool === 'HARVEST') {
         const res = await gameApi.harvestPlot(plotIndex);
+        soundFx.playHarvest();
         set((s) => ({
           plots: s.plots.map((p) => (p.plotIndex === plotIndex ? res.plot : p)),
           player: res.player,
@@ -492,6 +616,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     set({ shopBusy: true });
     try {
       const res = await gameApi.buyItem(itemId, quantity);
+      soundFx.playCoin();
       set({
         player: res.player,
         inventory: res.inventory,
@@ -524,6 +649,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     set({ shopBusy: true });
     try {
       const res = await gameApi.sellItem(itemId, quantity);
+      soundFx.playCoin();
       set({
         player: res.player,
         inventory: res.inventory,
@@ -558,6 +684,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     set({ questBusyId: questId });
     try {
       const res = await gameApi.claimQuest(questId);
+      soundFx.playCoin();
       set({
         player: res.player,
         inventory: res.inventory,
@@ -574,6 +701,9 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       }
       if (res.rewards.unlockFeatures.includes('resident_jack_return')) {
         parts.push('Thợ rèn Jack đã trở về thung lũng!');
+      }
+      if (res.rewards.unlockFeatures.includes('chapter_03_forest')) {
+        parts.push('Mở khóa Khu rừng phía Đông & gặp Luna!');
       }
       const nextMsg =
         res.unlockedQuestIds.length > 0
@@ -599,6 +729,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     set({ repairBusyId: buildingId });
     try {
       const res = await gameApi.repairBuilding(buildingId);
+      soundFx.playCoin();
       set({
         player: res.player,
         inventory: res.inventory,
@@ -681,6 +812,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     set({ livestockBusy: true });
     try {
       const res = await gameApi.collectAnimal(slotIndex);
+      soundFx.playHarvest();
       set({
         animals: res.animals,
         player: res.player,
@@ -717,6 +849,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     set({ orderBusySlot: slotIndex });
     try {
       const res = await gameApi.deliverOrder(slotIndex);
+      soundFx.playCoin();
       set({
         orders: res.orders,
         player: res.player,
@@ -810,6 +943,403 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
         'error',
       );
       return false;
+    }
+  },
+
+  forageSpot: async (spotIndex) => {
+    if (get().forestBusy) return false;
+    const prevQuests = get().quests;
+    set({ forestBusy: true });
+    try {
+      const res = await gameApi.forageSpot(spotIndex);
+      soundFx.playForage();
+      set({
+        forest: res.forest,
+        player: res.player,
+        inventory: res.inventory,
+        quests: res.quests,
+        serverTimeOffsetMs: computeOffset(res.serverTime),
+        forestBusy: false,
+        lastForestFind: {
+          kind: 'FORAGE',
+          itemId: res.foundItem.itemId,
+          xpGained: res.xpGained,
+          isNewDiscovery: res.isNewDiscovery,
+          at: Date.now(),
+        },
+      });
+      const itemName = ITEMS_BY_ID.get(res.foundItem.itemId)?.name ?? res.foundItem.itemId;
+      const completed = findNewlyCompletedQuest(prevQuests, res.quests);
+      if (completed) {
+        const def = QUESTS_BY_ID.get(completed.questId);
+        get().showToast(
+          `Hái được ${itemName} · Hoàn thành ${def?.code} – ${def?.title}!`,
+          'success',
+        );
+      } else {
+        get().showToast(
+          res.isNewDiscovery
+            ? `Khám phá mới! +1 ${itemName} (Ghi vào Sổ tay Luna, +${res.xpGained} XP)`
+            : `Hái được +1 ${itemName}, +${res.xpGained} XP`,
+          'success',
+        );
+      }
+      return true;
+    } catch (error) {
+      set({ forestBusy: false });
+      get().showToast(
+        error instanceof Error ? error.message : 'Chưa thể hái thực vật tại điểm này.',
+        'error',
+      );
+      return false;
+    }
+  },
+
+  fishAtLake: async () => {
+    if (get().forestBusy) return false;
+    const prevQuests = get().quests;
+    set({ forestBusy: true });
+    try {
+      const res = await gameApi.fishAtLake();
+      soundFx.playFishCatch();
+      set({
+        forest: res.forest,
+        player: res.player,
+        inventory: res.inventory,
+        quests: res.quests,
+        serverTimeOffsetMs: computeOffset(res.serverTime),
+        forestBusy: false,
+        lastForestFind: {
+          kind: 'FISH',
+          itemId: res.caughtFish.itemId,
+          xpGained: res.xpGained,
+          isNewDiscovery: res.isNewDiscovery,
+          at: Date.now(),
+        },
+      });
+      const fishName = ITEMS_BY_ID.get(res.caughtFish.itemId)?.name ?? res.caughtFish.itemId;
+      const completed = findNewlyCompletedQuest(prevQuests, res.quests);
+      if (completed) {
+        const def = QUESTS_BY_ID.get(completed.questId);
+        get().showToast(
+          `Câu được ${fishName} · Hoàn thành ${def?.code} – ${def?.title}!`,
+          'success',
+        );
+      } else {
+        get().showToast(
+          res.isNewDiscovery
+            ? `Loài cá mới! Câu được ${fishName} (+${res.xpGained} XP)`
+            : `Câu được 1 ${fishName}, +${res.xpGained} XP`,
+          'success',
+        );
+      }
+      return true;
+    } catch (error) {
+      set({ forestBusy: false });
+      get().showToast(
+        error instanceof Error ? error.message : 'Chưa thể câu cá lúc này.',
+        'error',
+      );
+      return false;
+    }
+  },
+
+  mineNode: async (nodeIndex) => {
+    if (get().mountainBusy) return false;
+    const prevQuests = get().quests;
+    set({ mountainBusy: true });
+    try {
+      const res = await gameApi.mineNode(nodeIndex);
+      soundFx.playClear();
+      set({
+        mountain: res.mountain,
+        player: res.player,
+        inventory: res.inventory,
+        quests: res.quests,
+        dailyQuests: res.dailyQuests,
+        serverTimeOffsetMs: computeOffset(res.serverTime),
+        mountainBusy: false,
+      });
+      const oreName = ITEMS_BY_ID.get(res.foundOre.itemId)?.name ?? res.foundOre.itemId;
+      const completed = findNewlyCompletedQuest(prevQuests, res.quests);
+      if (completed) {
+        const def = QUESTS_BY_ID.get(completed.questId);
+        get().showToast(
+          `Đào được ${oreName} · Hoàn thành ${def?.code} – ${def?.title}!`,
+          'success',
+        );
+      } else {
+        get().showToast(`Khai thác được +1 ${oreName} (+${res.xpGained} XP)`, 'success');
+      }
+      return true;
+    } catch (error) {
+      set({ mountainBusy: false });
+      get().showToast(
+        error instanceof Error ? error.message : 'Chưa thể khai thác mạch này.',
+        'error',
+      );
+      return false;
+    }
+  },
+
+  craftRecipe: async (recipeId) => {
+    if (get().mountainBusy) return false;
+    const prevQuests = get().quests;
+    set({ mountainBusy: true });
+    try {
+      const res = await gameApi.craftRecipe(recipeId);
+      soundFx.playCoin();
+      set({
+        player: res.player,
+        inventory: res.inventory,
+        quests: res.quests,
+        dailyQuests: res.dailyQuests,
+        serverTimeOffsetMs: computeOffset(res.serverTime),
+        mountainBusy: false,
+      });
+      const recipe = RECIPES_BY_ID.get(recipeId);
+      const completed = findNewlyCompletedQuest(prevQuests, res.quests);
+      if (completed) {
+        const def = QUESTS_BY_ID.get(completed.questId);
+        get().showToast(
+          `Chế tác ${recipe?.name ?? recipeId} · Hoàn thành ${def?.code}!`,
+          'success',
+        );
+      } else {
+        get().showToast(
+          `Chế tác thành công +1 ${recipe?.name ?? recipeId} (+${res.xpGained} XP)!`,
+          'success',
+        );
+      }
+      return true;
+    } catch (error) {
+      set({ mountainBusy: false });
+      get().showToast(
+        error instanceof Error ? error.message : 'Không thể chế tác công thức này.',
+        'error',
+      );
+      return false;
+    }
+  },
+
+  upgradeTool: async () => {
+    if (get().mountainBusy) return false;
+    set({ mountainBusy: true });
+    try {
+      const res = await gameApi.upgradeTool();
+      soundFx.playHarvest();
+      set({
+        player: res.player,
+        inventory: res.inventory,
+        quests: res.quests,
+        serverTimeOffsetMs: computeOffset(res.serverTime),
+        mountainBusy: false,
+      });
+      const tierDef = TOOL_TIERS_BY_TIER.get(res.newTier);
+      get().showToast(
+        `Nâng cấp thành công: ${tierDef?.name ?? `Cấp ${res.newTier}`}!`,
+        'success',
+      );
+      return true;
+    } catch (error) {
+      set({ mountainBusy: false });
+      get().showToast(
+        error instanceof Error ? error.message : 'Không thể nâng cấp công cụ.',
+        'error',
+      );
+      return false;
+    }
+  },
+
+  toggleDecoration: async (decorationId) => {
+    if (get().festivalBusy) return false;
+    set({ festivalBusy: true });
+    try {
+      const res = await gameApi.toggleDecoration(decorationId);
+      soundFx.playPlant();
+      set({
+        player: res.player,
+        quests: res.quests,
+        serverTimeOffsetMs: computeOffset(res.serverTime),
+        festivalBusy: false,
+      });
+      const name = ITEMS_BY_ID.get(decorationId)?.name ?? decorationId;
+      get().showToast(
+        res.placed ? `Đã đặt ${name} lên trang trại!` : `Đã cất ${name} vào kho.`,
+        'success',
+      );
+      return true;
+    } catch (error) {
+      set({ festivalBusy: false });
+      get().showToast(
+        error instanceof Error ? error.message : 'Không thể thay đổi trang trí.',
+        'error',
+      );
+      return false;
+    }
+  },
+
+  claimAchievement: async (achievementId) => {
+    if (get().festivalBusy) return false;
+    set({ festivalBusy: true });
+    try {
+      const res = await gameApi.claimAchievement(achievementId);
+      soundFx.playCoin();
+      set({
+        player: res.player,
+        serverTimeOffsetMs: computeOffset(res.serverTime),
+        festivalBusy: false,
+      });
+      const def = ACHIEVEMENTS_BY_ID.get(achievementId);
+      get().showToast(
+        `Nhận thành tựu "${def?.title ?? achievementId}": +${res.rewardGold}G, +${res.rewardXp} XP!`,
+        'success',
+      );
+      return true;
+    } catch (error) {
+      set({ festivalBusy: false });
+      get().showToast(
+        error instanceof Error ? error.message : 'Chưa thể nhận thành tựu này.',
+        'error',
+      );
+      return false;
+    }
+  },
+
+  claimDailyQuest: async (dailyId) => {
+    if (get().festivalBusy) return false;
+    set({ festivalBusy: true });
+    try {
+      const res = await gameApi.claimDailyQuest(dailyId);
+      soundFx.playCoin();
+      set({
+        player: res.player,
+        dailyQuests: res.dailyQuests,
+        quests: res.quests,
+        serverTimeOffsetMs: computeOffset(res.serverTime),
+        festivalBusy: false,
+      });
+      get().showToast(
+        `Hoàn thành Nhiệm vụ Ngày! +${res.rewardGold}G, +${res.rewardXp} XP`,
+        'success',
+      );
+      return true;
+    } catch (error) {
+      set({ festivalBusy: false });
+      get().showToast(
+        error instanceof Error ? error.message : 'Chưa thể nhận thưởng nhiệm vụ ngày.',
+        'error',
+      );
+      return false;
+    }
+  },
+
+  loadAutoFarmConfig: async () => {
+    if (!get().enabledFeatures.includes(FeatureKey.AUTO_FARM)) return;
+    try {
+      const cfg = await gameApi.getAutoFarmConfig();
+      set({ autoFarmConfig: cfg });
+    } catch {
+      // ignore
+    }
+  },
+
+  updateAutoFarmConfig: async (patch) => {
+    if (!get().enabledFeatures.includes(FeatureKey.AUTO_FARM)) return;
+    set({ autoFarmConfigBusy: true });
+    try {
+      const updated = await gameApi.updateAutoFarmConfig(patch);
+      set({ autoFarmConfig: updated, autoFarmConfigBusy: false });
+    } catch (error) {
+      set({ autoFarmConfigBusy: false });
+      get().showToast(
+        error instanceof Error ? error.message : 'Không thể lưu cấu hình Auto-Cày.',
+        'error',
+      );
+    }
+  },
+
+  resetAutoFarmLogs: () =>
+    set({ autoFarmLogs: [], autoFarmSessionGold: 0, autoFarmSessionXp: 0 }),
+
+  toggleAutoFarm: () => {
+    const state = get();
+    if (!state.enabledFeatures.includes(FeatureKey.AUTO_FARM)) return;
+    const next = !state.autoFarmEnabled;
+    set({ autoFarmEnabled: next });
+    if (next) {
+      void get().loadAutoFarmConfig();
+      get().showToast('Đã bật Auto-Cày thông minh!', 'info');
+      void get().runAutoFarmCycle();
+    } else {
+      get().showToast('Đã tắt Auto-Cày.', 'info');
+    }
+  },
+
+  runAutoFarmCycle: async (manual = false) => {
+    const state = get();
+    if (
+      state.authStatus !== 'authenticated' ||
+      !state.enabledFeatures.includes(FeatureKey.AUTO_FARM) ||
+      state.autoFarmBusy
+    ) {
+      return;
+    }
+    set({ autoFarmBusy: true });
+    try {
+      const res = await gameApi.runAutoFarm(state.selectedCropId);
+      const nowLabel = new Date().toLocaleTimeString('vi-VN', {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+      });
+      const newLogs: AutoFarmLogItem[] = (res.actionEntries ?? []).map((entry) => ({
+        id: ++autoLogSeq,
+        category: entry.category,
+        message: entry.message,
+        timeText: nowLabel,
+      }));
+
+      set((s) => ({
+        ...applySnapshot(res.snapshot),
+        autoFarmBusy: false,
+        autoFarmSessionGold: s.autoFarmSessionGold + (res.deltaGold ?? 0),
+        autoFarmSessionXp: s.autoFarmSessionXp + (res.deltaXp ?? 0),
+        autoFarmNextDueSec: res.nextDueInSec ?? null,
+        autoFarmLogs:
+          newLogs.length > 0
+            ? [...newLogs.reverse(), ...s.autoFarmLogs].slice(0, 24)
+            : s.autoFarmLogs,
+      }));
+
+      if (res.affectedPlotIndices && res.affectedPlotIndices.length > 0) {
+        gameEventBus.emit('autofarm:plots', { plotIndices: res.affectedPlotIndices });
+      }
+
+      if (res.actionsTaken.length > 0) {
+        soundFx.playHarvest();
+        get().showToast(`⚡ Auto-Cày: ${res.actionsTaken.slice(0, 3).join(' · ')}`, 'success');
+      } else if (manual) {
+        get().showToast(
+          res.nextDueInSec
+            ? `Mọi việc đã xong — hoạt động kế tiếp sau ~${res.nextDueInSec}s.`
+            : 'Chưa có hành động nào cần chạy lúc này.',
+          'info',
+        );
+      }
+    } catch (error) {
+      const revoked = error instanceof ApiError && error.status === 403;
+      set((s) => ({
+        autoFarmBusy: false,
+        autoFarmEnabled: false,
+        enabledFeatures: revoked
+          ? s.enabledFeatures.filter((f) => f !== FeatureKey.AUTO_FARM)
+          : s.enabledFeatures,
+      }));
+      get().showToast(
+        error instanceof Error ? error.message : 'Auto-Cày tạm dừng do lỗi kết nối.',
+        'error',
+      );
     }
   },
 }));

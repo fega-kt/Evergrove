@@ -6,6 +6,9 @@
     "build": "nest build",
     "dev": "nest start --watch",
     "start": "node dist/main.js",
+    "feature:list": "node scripts/manage-feature.mjs list",
+    "feature:grant": "node scripts/manage-feature.mjs grant",
+    "feature:revoke": "node scripts/manage-feature.mjs revoke",
     "test:e2e": "node --test test/core-loop.e2e.mjs",
     "typecheck": "tsc --noEmit"
   },

@@ -61,10 +61,14 @@ export class RelationshipService {
         const item = ITEMS_BY_ID.get(itemId);
         if (
           !item ||
-          (item.category !== 'CROP' && item.category !== 'ANIMAL_PRODUCT')
+          (item.category !== 'CROP' &&
+            item.category !== 'ANIMAL_PRODUCT' &&
+            item.category !== 'FORAGE' &&
+            item.category !== 'FISH' &&
+            item.category !== 'CRAFTED')
         ) {
           throw new BadRequestException(
-            'Chỉ có thể tặng nông sản hoặc trứng/sữa tươi làm quà.',
+            'Chỉ có thể tặng nông sản, trứng/sữa, thảo mộc rừng, cá tươi hoặc đồ thủ công làm quà.',
           );
         }
 

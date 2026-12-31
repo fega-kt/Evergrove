@@ -6,3 +6,4 @@ export * from './idempotency-key.schema';
 export * from './player-animal.schema';
 export * from './player-order.schema';
 export * from './npc-relationship.schema';
+export * from './player-feature.schema';

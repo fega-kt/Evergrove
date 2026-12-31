@@ -26,19 +26,36 @@ export class RewardService {
 
     if (rewards.unlockFeatures.length > 0) {
       const setFields: Record<string, unknown> = {};
+      const zonesToUnlock: string[] = [];
       for (const feature of rewards.unlockFeatures) {
         setFields[`worldState.flags.${feature}`] = true;
         if (feature === 'chapter_02_village') {
           setFields['worldState.villageUnlocked'] = true;
+          zonesToUnlock.push('village');
         }
         if (feature === 'resident_jack_return') {
           setFields['worldState.jackReturned'] = true;
         }
+        if (feature === 'chapter_03_forest') {
+          setFields['worldState.forestUnlocked'] = true;
+          zonesToUnlock.push('forest');
+        }
+        if (feature === 'fishing_lake') {
+          zonesToUnlock.push('forest_lake');
+        }
+        if (feature === 'chapter_04_mountain' || feature === 'mountain_mining') {
+          setFields['worldState.mountainUnlocked'] = true;
+          zonesToUnlock.push('mountain');
+        }
+        if (feature === 'harvest_festival_live') {
+          setFields['worldState.festivalHeld'] = true;
+          zonesToUnlock.push('festival');
+        }
       }
       updateOps.$set = setFields;
 
-      if (rewards.unlockFeatures.includes('chapter_02_village')) {
-        updateOps.$addToSet = { 'worldState.unlockedZones': 'village' };
+      if (zonesToUnlock.length > 0) {
+        updateOps.$addToSet = { 'worldState.unlockedZones': { $each: zonesToUnlock } };
       }
     }
 

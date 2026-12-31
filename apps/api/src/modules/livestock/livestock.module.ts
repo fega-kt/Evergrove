@@ -7,5 +7,6 @@ import { LivestockService } from './livestock.service';
   imports: [InventoryModule],
   controllers: [LivestockController],
   providers: [LivestockService],
+  exports: [LivestockService],
 })
 export class LivestockModule {}

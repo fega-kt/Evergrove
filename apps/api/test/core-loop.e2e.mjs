@@ -436,3 +436,83 @@ test('Phase 3 E2E: Barn, Livestock concurrent collect protection, Mia Orders & N
     25,
   );
 });
+
+test('Phase 4 (Chapter 3) E2E: Eastern Forest foraging CAS, wooden bridge repair, Lake fishing & Luna codex', async () => {
+  const guest = await api('/api/auth/guest', { method: 'POST' });
+  assert.equal(guest.status, 201);
+  const token = guest.data.accessToken;
+  const playerId = guest.data.snapshot.player.id;
+  const playerObjectId = new mongoose.Types.ObjectId(playerId);
+
+  // 1. Foraging rejected at Lv.1 before forestUnlocked
+  const lockedForage = await api('/api/forest/spots/0/forage', {
+    method: 'POST',
+    token,
+  });
+  assert.equal(lockedForage.status, 403);
+
+  // 2. Fishing rejected before bridge is repaired
+  const lockedFish = await api('/api/forest/fish', {
+    method: 'POST',
+    token,
+  });
+  assert.equal(lockedFish.status, 400);
+
+  // Promote player to Lv.5 with materials & gold for bridge
+  await directConn.collection('players').updateOne(
+    { _id: playerObjectId },
+    { $set: { level: 5, xp: 500, gold: 400 } },
+  );
+  await directConn.collection('player_items').insertMany([
+    { playerId: playerObjectId, itemId: 'wood', quantity: 10 },
+    { playerId: playerObjectId, itemId: 'stone', quantity: 6 },
+  ]);
+
+  // 3. Concurrent forage on spot 0 -> ONLY 1 succeeds (200), 2 conflict (409)
+  const forageRace = await Promise.all([
+    api('/api/forest/spots/0/forage', { method: 'POST', token }),
+    api('/api/forest/spots/0/forage', { method: 'POST', token }),
+    api('/api/forest/spots/0/forage', { method: 'POST', token }),
+  ]);
+  assert.deepEqual(forageRace.map((r) => r.status).sort(), [200, 409, 409]);
+
+  const wonForage = forageRace.find((r) => r.status === 200);
+  const foundItemId = wonForage.data.foundItem.itemId;
+  assert.equal(wonForage.data.isNewDiscovery, true);
+  assert.ok(wonForage.data.player.discoveredItems.includes(foundItemId));
+  assert.equal(wonForage.data.player.worldState.forestUnlocked, true);
+
+  // 4. Repair forest_bridge
+  const bridge = await api('/api/world/buildings/forest_bridge/repair', {
+    method: 'POST',
+    token,
+    idempotencyKey: 'repair-forest-bridge-1',
+  });
+  assert.equal(bridge.status, 200);
+  assert.equal(bridge.data.player.worldState.bridgeRepaired, true);
+  assert.equal(bridge.data.player.gold, 140); // 400 - 260
+
+  // 5. Concurrent fishing at Forest Lake -> ONLY 1 succeeds (200), 2 conflict (409)
+  const fishRace = await Promise.all([
+    api('/api/forest/fish', { method: 'POST', token }),
+    api('/api/forest/fish', { method: 'POST', token }),
+    api('/api/forest/fish', { method: 'POST', token }),
+  ]);
+  assert.deepEqual(fishRace.map((r) => r.status).sort(), [200, 409, 409]);
+
+  const wonFish = fishRace.find((r) => r.status === 200);
+  assert.equal(wonFish.data.isNewDiscovery, true);
+  assert.ok(wonFish.data.player.discoveredItems.includes(wonFish.data.caughtFish.itemId));
+
+  // 6. Gift the foraged botanical to Luna
+  const giftLuna = await api('/api/relationships/luna/gift', {
+    method: 'POST',
+    token,
+    body: { itemId: foundItemId },
+    idempotencyKey: 'gift-luna-1',
+  });
+  assert.equal(giftLuna.status, 200);
+  assert.ok(
+    giftLuna.data.relationships.find((r) => r.npcId === 'luna')?.points >= 12,
+  );
+});

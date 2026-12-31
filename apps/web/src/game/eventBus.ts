@@ -3,6 +3,7 @@ export interface GameEventMap {
   'plot:selected': { plotIndex: number };
   'npc:clicked': { npcId: string };
   'input:lock': { locked: boolean };
+  'autofarm:plots': { plotIndices: number[] };
 }
 
 type EventKey = keyof GameEventMap;

@@ -64,5 +64,27 @@
     "xpReward": 75,
     "unlockLevel": 5,
     "colorHex": "#e84363"
+  },
+  {
+    "id": "lavender",
+    "name": "Hoa oải hương",
+    "seedItemId": "seed_lavender",
+    "harvestItemId": "lavender",
+    "harvestQuantity": 1,
+    "growthDurationSec": 180,
+    "xpReward": 95,
+    "unlockLevel": 6,
+    "colorHex": "#8b5cf6"
+  },
+  {
+    "id": "blueberry",
+    "name": "Việt quất rừng",
+    "seedItemId": "seed_blueberry",
+    "harvestItemId": "blueberry",
+    "harvestQuantity": 1,
+    "growthDurationSec": 240,
+    "xpReward": 125,
+    "unlockLevel": 7,
+    "colorHex": "#3b82f6"
   }
 ]

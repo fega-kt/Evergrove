@@ -15,10 +15,14 @@ export class BootScene extends Phaser.Scene {
     this.load.image('npc-henry', '/assets/sprites/npc-henry.png');
     this.load.image('npc-mia', '/assets/sprites/npc-mia.png');
     this.load.image('npc-jack', '/assets/sprites/npc-jack.png');
+    this.load.image('npc-luna', '/assets/sprites/npc-luna.png');
     this.load.image('house-damaged', '/assets/sprites/house-damaged.png');
     this.load.image('house-repaired', '/assets/sprites/house-repaired.png');
     this.load.image('barn-coop', '/assets/sprites/barn-coop.png');
     this.load.image('market-stall', '/assets/sprites/market-stall.png');
+    this.load.image('forest-bridge', '/assets/sprites/forest-bridge.png');
+    this.load.image('blacksmith-forge', '/assets/sprites/blacksmith-forge.png');
+    this.load.image('festival-stage', '/assets/sprites/festival-stage.png');
     this.load.image('animal-chicken', '/assets/sprites/animal-chicken.png');
     this.load.image('animal-cow', '/assets/sprites/animal-cow.png');
     this.load.image('tree-oak', '/assets/sprites/tree-oak.png');
@@ -29,6 +33,7 @@ export class BootScene extends Phaser.Scene {
     this.createIsometricGroundTiles();
     this.createIsometricPlotTextures();
     this.createCropTextures();
+    this.createDecorationTextures();
     this.createFxTextures();
     this.scene.start('FarmScene');
   }
@@ -149,6 +154,34 @@ export class BootScene extends Phaser.Scene {
       g.strokeEllipse(s.x, s.y, s.w, s.h);
     }
     g.generateTexture('iso-path', ISO_TILE_W, blockH);
+    g.clear();
+
+    // Lush deep mossy forest grass (Eastern Forest corner)
+    this.drawIsoBlock(g, 0x569b5c, 0x3b7344, 0x2f5f38, 0x376d40, 18);
+    g.fillStyle(0x6eb672, 0.55);
+    g.fillEllipse(48, 30, 15, 6);
+    g.fillEllipse(82, 38, 13, 5);
+    g.fillStyle(0x2d5e37, 0.5);
+    g.fillCircle(64, 34, 4);
+    g.fillStyle(0xc4b5fd, 0.9);
+    g.fillCircle(62, 32, 2);
+    g.fillCircle(66, 33, 2);
+    g.generateTexture('iso-forest-grass', ISO_TILE_W, blockH);
+    g.clear();
+
+    // Shimmering forest lake water tile
+    this.drawIsoBlock(g, 0x38a3c7, 0x257796, 0x1e6480, 0x7dd3fc, 18);
+    g.fillStyle(0x7dd3fc, 0.45);
+    g.fillEllipse(52, 28, 22, 7);
+    g.fillEllipse(76, 38, 18, 6);
+    g.lineStyle(1.5, 0xe0f2fe, 0.7);
+    g.beginPath();
+    g.moveTo(42, 34);
+    g.lineTo(58, 34);
+    g.moveTo(68, 26);
+    g.lineTo(82, 26);
+    g.strokePath();
+    g.generateTexture('iso-water', ISO_TILE_W, blockH);
     g.clear();
 
     g.destroy();
@@ -461,6 +494,143 @@ export class BootScene extends Phaser.Scene {
     }
     g.generateTexture('crop-ripe-strawberry', w, h);
     g.clear();
+
+    // 7) Lavender — fragrant violet flower spikes
+    for (const m of mounds) {
+      g.fillStyle(0x2f6835, 1);
+      g.fillEllipse(m.x, m.y + 1, 20, 9);
+      g.lineStyle(2.5, 0x4d8a55, 1);
+      g.beginPath();
+      g.moveTo(m.x - 6, m.y);
+      g.lineTo(m.x - 9, m.y - 24);
+      g.moveTo(m.x, m.y);
+      g.lineTo(m.x, m.y - 29);
+      g.moveTo(m.x + 6, m.y);
+      g.lineTo(m.x + 9, m.y - 23);
+      g.strokePath();
+
+      const drawSpike = (sx: number, sy: number) => {
+        g.fillStyle(0x7c3aed, 1);
+        g.fillEllipse(sx, sy, 6, 13);
+        g.fillStyle(0xc4b5fd, 0.9);
+        g.fillCircle(sx - 1, sy - 3, 2.2);
+        g.fillCircle(sx + 1, sy + 1, 2);
+        g.lineStyle(1, 0x4c1d95, 0.8);
+        g.strokeEllipse(sx, sy, 6, 13);
+      };
+      drawSpike(m.x - 9, m.y - 24);
+      drawSpike(m.x, m.y - 29);
+      drawSpike(m.x + 9, m.y - 23);
+    }
+    g.generateTexture('crop-ripe-lavender', w, h);
+    g.clear();
+
+    // 8) Blueberry — lush forest shrub with glossy sapphire berries
+    for (const m of mounds) {
+      g.fillStyle(0x25663a, 1);
+      g.fillCircle(m.x - 8, m.y - 10, 10);
+      g.fillCircle(m.x + 8, m.y - 10, 10);
+      g.fillStyle(0x3a8d54, 1);
+      g.fillCircle(m.x, m.y - 17, 11);
+      const drawBlueberry = (bx: number, by: number) => {
+        g.fillStyle(0x2563eb, 1);
+        g.fillCircle(bx, by, 4.3);
+        g.fillStyle(0x93c5fd, 0.9);
+        g.fillCircle(bx - 1.3, by - 1.3, 1.5);
+        g.lineStyle(1.1, 0x1e3a8a, 0.85);
+        g.strokeCircle(bx, by, 4.3);
+      };
+      drawBlueberry(m.x - 7, m.y - 9);
+      drawBlueberry(m.x + 7, m.y - 10);
+      drawBlueberry(m.x - 1, m.y - 18);
+      drawBlueberry(m.x + 4, m.y - 16);
+      drawBlueberry(m.x - 3, m.y - 12);
+    }
+    g.generateTexture('crop-ripe-blueberry', w, h);
+    g.clear();
+
+    g.destroy();
+  }
+
+  private createDecorationTextures(): void {
+    const g = this.add.graphics();
+
+    // 1) Festival Lantern post
+    g.fillStyle(0x78350f, 1);
+    g.fillRect(28, 22, 8, 52);
+    g.fillRect(22, 22, 22, 5);
+    g.fillStyle(0xfef08a, 0.35);
+    g.fillCircle(42, 39, 18);
+    g.fillStyle(0xf59e0b, 1);
+    g.fillEllipse(42, 38, 18, 22);
+    g.fillStyle(0xfef3c7, 0.9);
+    g.fillEllipse(42, 38, 9, 14);
+    g.lineStyle(2, 0x92400e, 0.9);
+    g.strokeEllipse(42, 38, 18, 22);
+    g.generateTexture('deco-lantern', 64, 80);
+    g.clear();
+
+    // 2) Harvest Flower Arch
+    g.lineStyle(9, 0x7c4a26, 1);
+    g.beginPath();
+    g.arc(64, 78, 42, Math.PI, 0, false);
+    g.strokePath();
+    g.fillStyle(0x7c4a26, 1);
+    g.fillRect(18, 76, 9, 34);
+    g.fillRect(101, 76, 9, 34);
+    const blossoms = [
+      { x: 26, y: 64, c: 0xf472b6 },
+      { x: 38, y: 46, c: 0xfacc15 },
+      { x: 64, y: 36, c: 0xfb7185 },
+      { x: 90, y: 46, c: 0xc084fc },
+      { x: 102, y: 64, c: 0xf472b6 },
+    ];
+    for (const b of blossoms) {
+      g.fillStyle(0x22c55e, 1);
+      g.fillCircle(b.x, b.y + 3, 9);
+      g.fillStyle(b.c, 1);
+      g.fillCircle(b.x, b.y, 7);
+      g.fillStyle(0xfef9c3, 1);
+      g.fillCircle(b.x, b.y, 2.5);
+    }
+    g.generateTexture('deco-flower-arch', 128, 118);
+    g.clear();
+
+    // 3) Valley Stone Fountain
+    g.fillStyle(0x94a3b8, 1);
+    g.fillEllipse(56, 68, 86, 36);
+    g.lineStyle(3, 0x475569, 0.9);
+    g.strokeEllipse(56, 68, 86, 36);
+    g.fillStyle(0x38bdf8, 0.92);
+    g.fillEllipse(56, 64, 72, 26);
+    g.fillStyle(0xcbd5e1, 1);
+    g.fillRect(48, 36, 16, 28);
+    g.fillEllipse(56, 38, 34, 14);
+    g.fillStyle(0xe0f2fe, 0.9);
+    g.fillCircle(56, 24, 6);
+    g.fillCircle(44, 34, 4);
+    g.fillCircle(68, 34, 4);
+    g.generateTexture('deco-fountain', 112, 96);
+    g.clear();
+
+    // 4) Mini Wooden Windmill
+    g.fillStyle(0x9a5b32, 1);
+    g.fillTriangle(48, 22, 26, 102, 70, 102);
+    g.lineStyle(2, 0x5c3317, 0.9);
+    g.strokeTriangle(48, 22, 26, 102, 70, 102);
+    g.fillStyle(0xfef3c7, 0.9);
+    g.fillRect(42, 78, 12, 22);
+    // Blades
+    g.lineStyle(5, 0xfde68a, 1);
+    g.beginPath();
+    g.moveTo(16, 16);
+    g.lineTo(80, 64);
+    g.moveTo(80, 16);
+    g.lineTo(16, 64);
+    g.strokePath();
+    g.fillStyle(0xb45309, 1);
+    g.fillCircle(48, 40, 7);
+    g.generateTexture('deco-windmill', 96, 112);
 
     g.destroy();
   }

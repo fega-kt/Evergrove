@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { CROPS_BY_ID, GAME_DATA, ITEMS_BY_ID } from '@happy-valley/game-data';
 import { useGameStore } from '../store/useGameStore';
+import { ItemIcon } from './ItemIcon';
 
 export function ShopModal() {
   const activeModal = useGameStore((s) => s.activeModal);
@@ -95,10 +96,7 @@ export function ShopModal() {
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-center gap-2.5">
-                        <span
-                          className="h-7 w-7 shrink-0 rounded-xl border border-white/20"
-                          style={{ backgroundColor: item.colorHex }}
-                        />
+                        <ItemIcon itemId={item.id} size="md" />
                         <div>
                           <div className="flex items-center gap-2">
                             <span className="text-sm font-bold text-amber-50">{item.name}</span>
@@ -160,10 +158,7 @@ export function ShopModal() {
                   >
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2.5">
-                        <span
-                          className="h-7 w-7 shrink-0 rounded-xl border border-white/20"
-                          style={{ backgroundColor: def.colorHex }}
-                        />
+                        <ItemIcon itemId={itemId} size="md" />
                         <div>
                           <div className="text-sm font-bold text-amber-50">{def.name}</div>
                           <div className="text-[11px] text-amber-300">

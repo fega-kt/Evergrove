@@ -7,5 +7,6 @@ import { ShopService } from './shop.service';
   imports: [InventoryModule],
   controllers: [ShopController],
   providers: [ShopService],
+  exports: [ShopService],
 })
 export class ShopModule {}

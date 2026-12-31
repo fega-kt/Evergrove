@@ -31,8 +31,8 @@
     "name": "Luna",
     "role": "Nhà thực vật học — Giống cây bản địa và khu rừng phía Đông",
     "personality": "Yêu thiên nhiên, tò mò về hệ thực vật cổ của thung lũng.",
-    "unlockChapterId": "chapter_02",
+    "unlockChapterId": "chapter_03",
     "accentHex": "#4d908e",
-    "favoriteItemIds": ["strawberry", "carrot"]
+    "favoriteItemIds": ["moon_orchid", "lavender", "golden_herb", "blueberry"]
   }
 ]

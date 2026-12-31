@@ -1,16 +1,26 @@
 import type {
   AuthResponseDto,
+  AutoFarmConfigDto,
+  AutoFarmRunResponseDto,
+  ClaimAchievementResponseDto,
+  ClaimDailyQuestResponseDto,
   ClaimQuestResponseDto,
   ClearPlotResponseDto,
+  CraftActionResponseDto,
+  FishActionResponseDto,
+  ForageActionResponseDto,
   GameStateSnapshotDto,
   GiftNpcResponseDto,
   HarvestPlotResponseDto,
   LivestockActionResponseDto,
+  MineActionResponseDto,
   NpcDialogueResponseDto,
   OrderActionResponseDto,
   PlantPlotResponseDto,
   RepairBuildingResponseDto,
   ShopTradeResponseDto,
+  ToggleDecorationResponseDto,
+  ToolUpgradeResponseDto,
 } from '@happy-valley/shared';
 
 const TOKEN_STORAGE_KEY = 'hv_access_token';
@@ -47,7 +57,7 @@ function makeIdempotencyKey(): string {
 async function requestJson<T>(
   url: string,
   options: {
-    method?: 'GET' | 'POST';
+    method?: 'GET' | 'POST' | 'PATCH';
     body?: unknown;
     auth?: boolean;
     idempotent?: boolean;
@@ -203,5 +213,65 @@ export const gameApi = {
       method: 'POST',
       idempotent: true,
       body: { itemId },
+    }),
+
+  forageSpot: (spotIndex: number) =>
+    requestJson<ForageActionResponseDto>(`/api/forest/spots/${spotIndex}/forage`, {
+      method: 'POST',
+    }),
+
+  fishAtLake: () =>
+    requestJson<FishActionResponseDto>('/api/forest/fish', {
+      method: 'POST',
+    }),
+
+  mineNode: (nodeIndex: number) =>
+    requestJson<MineActionResponseDto>(`/api/mountain/mine/${nodeIndex}`, {
+      method: 'POST',
+    }),
+
+  craftRecipe: (recipeId: string) =>
+    requestJson<CraftActionResponseDto>('/api/mountain/craft', {
+      method: 'POST',
+      idempotent: true,
+      body: { recipeId },
+    }),
+
+  upgradeTool: () =>
+    requestJson<ToolUpgradeResponseDto>('/api/mountain/tools/upgrade', {
+      method: 'POST',
+      idempotent: true,
+    }),
+
+  toggleDecoration: (decorationId: string) =>
+    requestJson<ToggleDecorationResponseDto>(
+      `/api/festival/decorations/${decorationId}/toggle`,
+      { method: 'POST' },
+    ),
+
+  claimAchievement: (achievementId: string) =>
+    requestJson<ClaimAchievementResponseDto>(
+      `/api/festival/achievements/${achievementId}/claim`,
+      { method: 'POST' },
+    ),
+
+  claimDailyQuest: (dailyId: string) =>
+    requestJson<ClaimDailyQuestResponseDto>(`/api/festival/daily/${dailyId}/claim`, {
+      method: 'POST',
+    }),
+
+  getAutoFarmConfig: () =>
+    requestJson<AutoFarmConfigDto>('/api/game/auto-farm/config'),
+
+  updateAutoFarmConfig: (patch: Partial<AutoFarmConfigDto>) =>
+    requestJson<AutoFarmConfigDto>('/api/game/auto-farm/config', {
+      method: 'PATCH',
+      body: patch,
+    }),
+
+  runAutoFarm: (preferredCropId?: string) =>
+    requestJson<AutoFarmRunResponseDto>('/api/game/auto-farm-run', {
+      method: 'POST',
+      body: preferredCropId ? { preferredCropId } : {},
     }),
 };

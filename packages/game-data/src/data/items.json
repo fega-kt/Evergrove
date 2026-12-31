@@ -158,5 +158,255 @@
     "unlockLevel": 3,
     "description": "Bình sữa tươi ngọt thơm từ đàn bò Happy Valley, món khoái khẩu của Jack.",
     "colorHex": "#f8fafc"
+  },
+  {
+    "id": "seed_lavender",
+    "name": "Hạt hoa oải hương",
+    "category": "SEED",
+    "buyPrice": 110,
+    "sellPrice": 55,
+    "unlockLevel": 6,
+    "description": "Giống hoa oải hương tím bản địa do Luna sưu tầm từ bìa rừng phía Đông.",
+    "colorHex": "#a78bfa"
+  },
+  {
+    "id": "lavender",
+    "name": "Hoa oải hương",
+    "category": "CROP",
+    "buyPrice": null,
+    "sellPrice": 290,
+    "unlockLevel": 6,
+    "description": "Bó hoa oải hương thơm dịu, loài hoa quý của Happy Valley.",
+    "colorHex": "#8b5cf6"
+  },
+  {
+    "id": "seed_blueberry",
+    "name": "Hạt việt quất rừng",
+    "category": "SEED",
+    "buyPrice": 140,
+    "sellPrice": 70,
+    "unlockLevel": 7,
+    "description": "Giống việt quất dại mọng ngọt đặc sản của Khu rừng bí ẩn.",
+    "colorHex": "#60a5fa"
+  },
+  {
+    "id": "blueberry",
+    "name": "Việt quất rừng",
+    "category": "CROP",
+    "buyPrice": null,
+    "sellPrice": 370,
+    "unlockLevel": 7,
+    "description": "Chùm quả việt quất xanh mọng, rất được săn đón ở chợ làng.",
+    "colorHex": "#3b82f6"
+  },
+  {
+    "id": "wild_mushroom",
+    "name": "Nấm hương rừng",
+    "category": "FORAGE",
+    "buyPrice": null,
+    "sellPrice": 55,
+    "unlockLevel": 5,
+    "description": "Nấm rừng thơm ngậy mọc dưới tán thông ẩm ướt phía Đông.",
+    "colorHex": "#c08457"
+  },
+  {
+    "id": "silver_fern",
+    "name": "Dương xỉ bạc",
+    "category": "FORAGE",
+    "buyPrice": null,
+    "sellPrice": 65,
+    "unlockLevel": 5,
+    "description": "Lá dương xỉ ánh bạc hiếm thấy trong các khe đá phủ rêu.",
+    "colorHex": "#5eead4"
+  },
+  {
+    "id": "golden_herb",
+    "name": "Thảo mộc ánh vàng",
+    "category": "FORAGE",
+    "buyPrice": null,
+    "sellPrice": 110,
+    "unlockLevel": 5,
+    "description": "Nhánh thảo dược tỏa hương dịu nhẹ mà Luna luôn ghi chép cẩn thận.",
+    "colorHex": "#fbbf24"
+  },
+  {
+    "id": "moon_orchid",
+    "name": "Lan ánh trăng",
+    "category": "FORAGE",
+    "buyPrice": null,
+    "sellPrice": 185,
+    "unlockLevel": 5,
+    "description": "Đóa lan phát sáng dịu nhẹ bên bờ suối — báu vật thực vật của thung lũng.",
+    "colorHex": "#e879f9"
+  },
+  {
+    "id": "river_carp",
+    "name": "Cá chép suối",
+    "category": "FISH",
+    "buyPrice": null,
+    "sellPrice": 70,
+    "unlockLevel": 5,
+    "description": "Cá chép nước ngọt bơi thành đàn dưới làn nước trong của Hồ rừng.",
+    "colorHex": "#fb923c"
+  },
+  {
+    "id": "silver_trout",
+    "name": "Cá hồi bạc",
+    "category": "FISH",
+    "buyPrice": null,
+    "sellPrice": 95,
+    "unlockLevel": 5,
+    "description": "Cá hồi vảy bạc săn chắc sống gần dòng suối mát chảy vào hồ.",
+    "colorHex": "#94a3b8"
+  },
+  {
+    "id": "emerald_perch",
+    "name": "Cá rô ngọc bích",
+    "category": "FISH",
+    "buyPrice": null,
+    "sellPrice": 145,
+    "unlockLevel": 5,
+    "description": "Loài cá vảy xanh ngọc chỉ xuất hiện khi nguồn nước thung lũng thật trong lành.",
+    "colorHex": "#10b981"
+  },
+  {
+    "id": "golden_koi",
+    "name": "Cá Koi ánh vàng",
+    "category": "FISH",
+    "buyPrice": null,
+    "sellPrice": 260,
+    "unlockLevel": 5,
+    "description": "Chú cá Koi vàng óng huyền thoại của Hồ rừng Happy Valley.",
+    "colorHex": "#facc15"
+  },
+  {
+    "id": "copper_ore",
+    "name": "Quặng đồng",
+    "category": "ORE",
+    "buyPrice": null,
+    "sellPrice": 75,
+    "unlockLevel": 6,
+    "description": "Quặng đồng khai thác từ triền núi phía Bắc, dùng đúc thỏi và rèn nông cụ Đồng.",
+    "colorHex": "#d97706"
+  },
+  {
+    "id": "iron_ore",
+    "name": "Quặng sắt",
+    "category": "ORE",
+    "buyPrice": null,
+    "sellPrice": 115,
+    "unlockLevel": 6,
+    "description": "Quặng sắt bền chắc sâu trong hầm mỏ cũ vùng núi phía Bắc.",
+    "colorHex": "#64748b"
+  },
+  {
+    "id": "silver_ore",
+    "name": "Quặng bạc",
+    "category": "ORE",
+    "buyPrice": null,
+    "sellPrice": 180,
+    "unlockLevel": 6,
+    "description": "Quặng bạc sáng ánh kim dùng chế tác nông cụ cao cấp tại Lò rèn Jack.",
+    "colorHex": "#cbd5e1"
+  },
+  {
+    "id": "mountain_crystal",
+    "name": "Pha lê núi Bắc",
+    "category": "ORE",
+    "buyPrice": null,
+    "sellPrice": 340,
+    "unlockLevel": 6,
+    "description": "Tinh thể pha lê tinh khiết quý hiếm của vùng núi phía Bắc.",
+    "colorHex": "#38bdf8"
+  },
+  {
+    "id": "artisan_bread",
+    "name": "Bánh mì quê thơm",
+    "category": "CRAFTED",
+    "buyPrice": null,
+    "sellPrice": 165,
+    "unlockLevel": 4,
+    "description": "Ổ bánh mì nướng vàng giòn từ lúa mì và trứng gà tươi.",
+    "colorHex": "#f59e0b"
+  },
+  {
+    "id": "copper_ingot",
+    "name": "Thỏi đồng rèn",
+    "category": "CRAFTED",
+    "buyPrice": null,
+    "sellPrice": 240,
+    "unlockLevel": 5,
+    "description": "Thỏi đồng sáng bóng đúc tại Lò rèn của Jack, rất được chuộng trên tuyến thương mại.",
+    "colorHex": "#ea580c"
+  },
+  {
+    "id": "smoked_fish",
+    "name": "Cá nướng thảo mộc",
+    "category": "CRAFTED",
+    "buyPrice": null,
+    "sellPrice": 210,
+    "unlockLevel": 5,
+    "description": "Cá chép suối nướng thơm lừng cùng nấm hương rừng.",
+    "colorHex": "#fb7185"
+  },
+  {
+    "id": "berry_jam",
+    "name": "Mứt dâu việt quất",
+    "category": "CRAFTED",
+    "buyPrice": null,
+    "sellPrice": 740,
+    "unlockLevel": 6,
+    "description": "Hũ mứt ngọt thanh từ dâu tây và việt quất rừng — đặc sản giao thương cao cấp.",
+    "colorHex": "#ec4899"
+  },
+  {
+    "id": "lavender_oil",
+    "name": "Tinh dầu oải hương",
+    "category": "CRAFTED",
+    "buyPrice": null,
+    "sellPrice": 820,
+    "unlockLevel": 6,
+    "description": "Lọ tinh dầu oải hương thượng hạng dùng thắp hương Lễ hội Mùa màng.",
+    "colorHex": "#a855f7"
+  },
+  {
+    "id": "deco_lantern",
+    "name": "Đèn lồng lễ hội",
+    "category": "DECORATION",
+    "buyPrice": 180,
+    "sellPrice": 90,
+    "unlockLevel": 5,
+    "description": "Đèn lồng giấy ấm áp treo quanh căn nhà và lối đi trang trại.",
+    "colorHex": "#fbbf24"
+  },
+  {
+    "id": "deco_flower_arch",
+    "name": "Cổng hoa mùa màng",
+    "category": "DECORATION",
+    "buyPrice": 260,
+    "sellPrice": 130,
+    "unlockLevel": 6,
+    "description": "Vòm hoa rực rỡ trang hoàng lối vào trang trại đón khách lễ hội.",
+    "colorHex": "#f472b6"
+  },
+  {
+    "id": "deco_fountain",
+    "name": "Đài phun nước thung lũng",
+    "category": "DECORATION",
+    "buyPrice": 380,
+    "sellPrice": 190,
+    "unlockLevel": 7,
+    "description": "Đài phun nước đá lấp lánh mang lại bầu không khí thư thái giữa sân vườn.",
+    "colorHex": "#38bdf8"
+  },
+  {
+    "id": "deco_windmill",
+    "name": "Cối xay gió mini",
+    "category": "DECORATION",
+    "buyPrice": 460,
+    "sellPrice": 230,
+    "unlockLevel": 8,
+    "description": "Cối xay gió gỗ xoay nhẹ theo gió thung lũng — niềm tự hào của Happy Valley.",
+    "colorHex": "#fcd34d"
   }
 ]

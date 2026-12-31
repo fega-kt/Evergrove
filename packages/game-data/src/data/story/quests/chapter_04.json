@@ -1,0 +1,142 @@
+[
+  {
+    "id": "quest_021",
+    "code": "Q021",
+    "chapterId": "chapter_04",
+    "questType": "STORY",
+    "giverNpcId": "jack",
+    "title": "Lò rèn thức lửa",
+    "description": "Con đường lên Vùng núi phía Bắc đã thông! Hãy trò chuyện với Thợ rèn Jack và khôi phục Lò rèn cũ của gia đình anh ấy.",
+    "objectives": [
+      {
+        "type": "TALK_NPC",
+        "targetId": "jack",
+        "quantity": 1,
+        "label": "Trò chuyện cùng Thợ rèn Jack"
+      },
+      {
+        "type": "REPAIR",
+        "targetId": "blacksmith_forge",
+        "quantity": 1,
+        "label": "Khôi phục Lò rèn của Jack"
+      }
+    ],
+    "rewards": {
+      "gold": 360,
+      "exp": 260,
+      "items": [
+        { "itemId": "copper_ore", "quantity": 2 }
+      ],
+      "unlockFeatures": ["mountain_mining"]
+    },
+    "nextQuestIds": ["quest_022"]
+  },
+  {
+    "id": "quest_022",
+    "code": "Q022",
+    "chapterId": "chapter_04",
+    "questType": "STORY",
+    "giverNpcId": "jack",
+    "title": "Mạch quặng núi Bắc",
+    "description": "Lò rèn đã đỏ lửa! Hãy lên Mỏ phía Bắc khai thác 3 lần để tìm Quặng đồng, Quặng sắt và Quặng bạc.",
+    "objectives": [
+      {
+        "type": "MINE",
+        "quantity": 3,
+        "label": "Khai thác 3 mạch khoáng sản phía Bắc"
+      }
+    ],
+    "rewards": {
+      "gold": 380,
+      "exp": 290,
+      "items": [
+        { "itemId": "copper_ore", "quantity": 2 },
+        { "itemId": "wood", "quantity": 4 }
+      ],
+      "unlockFeatures": []
+    },
+    "nextQuestIds": ["quest_023"]
+  },
+  {
+    "id": "quest_023",
+    "code": "Q023",
+    "chapterId": "chapter_04",
+    "questType": "STORY",
+    "giverNpcId": "jack",
+    "title": "Nâng cấp nông cụ",
+    "description": "Mang quặng đồng về Lò rèn để Jack rèn Nông cụ Đồng — giúp cây trồng lớn nhanh hơn 15%!",
+    "objectives": [
+      {
+        "type": "UPGRADE_TOOL",
+        "quantity": 1,
+        "label": "Nâng cấp công cụ tại Lò rèn Jack"
+      }
+    ],
+    "rewards": {
+      "gold": 440,
+      "exp": 340,
+      "items": [
+        { "itemId": "wheat", "quantity": 4 },
+        { "itemId": "egg", "quantity": 2 }
+      ],
+      "unlockFeatures": []
+    },
+    "nextQuestIds": ["quest_024"]
+  },
+  {
+    "id": "quest_024",
+    "code": "Q024",
+    "chapterId": "chapter_04",
+    "questType": "STORY",
+    "giverNpcId": "mia",
+    "title": "Chuỗi sản xuất thung lũng",
+    "description": "Thung lũng đã sẵn sàng làm hàng thủ công giá trị cao! Hãy chế tác 3 sản phẩm bất kỳ tại Xưởng & Lò rèn.",
+    "objectives": [
+      {
+        "type": "CRAFT",
+        "quantity": 3,
+        "label": "Chế tác 3 sản phẩm tại Xưởng & Lò rèn"
+      }
+    ],
+    "rewards": {
+      "gold": 520,
+      "exp": 400,
+      "items": [
+        { "itemId": "copper_ore", "quantity": 4 }
+      ],
+      "unlockFeatures": []
+    },
+    "nextQuestIds": ["quest_025"]
+  },
+  {
+    "id": "quest_025",
+    "code": "Q025",
+    "chapterId": "chapter_04",
+    "questType": "STORY",
+    "giverNpcId": "jack",
+    "title": "Tuyến thương mại vùng núi",
+    "description": "Đúc 2 Thỏi đồng rèn và giao 3 đơn hàng thương mại để hoàn tất Chapter 4 — mở màn Lễ hội Mùa màng!",
+    "objectives": [
+      {
+        "type": "CRAFT",
+        "targetId": "copper_ingot",
+        "quantity": 2,
+        "label": "Chế tác 2 Thỏi đồng rèn"
+      },
+      {
+        "type": "DELIVER_ORDER",
+        "quantity": 3,
+        "label": "Giao 3 đơn hàng tại Bảng đơn Mia"
+      }
+    ],
+    "rewards": {
+      "gold": 750,
+      "exp": 520,
+      "items": [
+        { "itemId": "deco_lantern", "quantity": 1 }
+      ],
+      "unlockFeatures": ["chapter_05_festival"]
+    },
+    "nextQuestIds": ["quest_026"]
+  }
+]

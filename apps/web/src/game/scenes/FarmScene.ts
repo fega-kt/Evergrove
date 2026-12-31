@@ -55,8 +55,21 @@ export class FarmScene extends Phaser.Scene {
   private barnLabel!: Phaser.GameObjects.Text;
   private marketStallSprite!: Phaser.GameObjects.Image;
   private marketStallShadow!: Phaser.GameObjects.Image;
+  private bridgeSprite!: Phaser.GameObjects.Image;
+  private bridgeLabel!: Phaser.GameObjects.Text;
+  private forgeSprite!: Phaser.GameObjects.Image;
+  private forgeLabel!: Phaser.GameObjects.Text;
+  private festivalSprite!: Phaser.GameObjects.Image;
+  private festivalShadow!: Phaser.GameObjects.Image;
+  private festivalLabel!: Phaser.GameObjects.Text;
+  private decorationVisuals = new Map<string, Phaser.GameObjects.Image[]>();
   private gateLabel!: Phaser.GameObjects.Text;
   private jackGroup!: {
+    sprite: Phaser.GameObjects.Image;
+    shadow: Phaser.GameObjects.Image;
+    label: Phaser.GameObjects.Text;
+  };
+  private lunaGroup!: {
     sprite: Phaser.GameObjects.Image;
     shadow: Phaser.GameObjects.Image;
     label: Phaser.GameObjects.Text;
@@ -75,6 +88,7 @@ export class FarmScene extends Phaser.Scene {
   private dragStartY = 0;
   private unsubscribeStore?: () => void;
   private unbindInputLock?: () => void;
+  private unbindAutoFarmPlots?: () => void;
 
   constructor() {
     super({ key: 'FarmScene' });
@@ -88,6 +102,9 @@ export class FarmScene extends Phaser.Scene {
     this.buildFarmhouse();
     this.buildBarnAndPasture();
     this.buildMarketStall();
+    this.buildForestBridgeAndLake();
+    this.buildNorthernForgeAndFestival();
+    this.buildDecorations();
     this.buildFarmPlots();
     this.buildNpcsAndPlayer();
     this.buildTreesAndGate();
@@ -109,6 +126,14 @@ export class FarmScene extends Phaser.Scene {
       this.inputLocked = locked;
     });
 
+    this.unbindAutoFarmPlots = gameEventBus.on('autofarm:plots', ({ plotIndices }) => {
+      for (const idx of plotIndices) {
+        const visual = this.plotVisuals.get(idx);
+        if (!visual) continue;
+        this.playPlotActionBurst(visual.container.x, visual.container.y - 12, 'HARVEST');
+      }
+    });
+
     this.time.addEvent({
       delay: 1000,
       loop: true,
@@ -121,6 +146,7 @@ export class FarmScene extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.unsubscribeStore?.();
       this.unbindInputLock?.();
+      this.unbindAutoFarmPlots?.();
       this.chimneyTimer?.remove(false);
     });
 
@@ -146,9 +172,15 @@ export class FarmScene extends Phaser.Scene {
         const isMainPath =
           (row === 5 && col >= 4 && col <= 12) ||
           (col === 4 && row >= 4 && row <= 10);
+        const isForestPond = col >= 10 && col <= 12 && row >= 9 && row <= 11;
+        const isForestZone = !isForestPond && col >= 9 && col <= 12 && row >= 7 && row <= 12;
 
         let key = (col + row) % 2 === 0 ? 'iso-grass-a' : 'iso-grass-b';
-        if (isMainPath) {
+        if (isForestPond) {
+          key = 'iso-water';
+        } else if (isForestZone) {
+          key = 'iso-forest-grass';
+        } else if (isMainPath) {
           key = 'iso-path';
         } else if ((col * 7 + row * 13) % 9 === 0 && col < 11) {
           key = 'iso-grass-flower';
@@ -159,7 +191,22 @@ export class FarmScene extends Phaser.Scene {
           .setOrigin(0.5, 0.39)
           .setDepth(isoDepth(col, row, 0));
 
-        if (isMainPath || col < PLOT_START_COL || row < PLOT_START_ROW) {
+        if (isForestPond || isForestZone) {
+          const diamond = new Phaser.Geom.Polygon([
+            ISO_HALF_W, 0,
+            ISO_HALF_W * 2, ISO_HALF_H,
+            ISO_HALF_W, ISO_HALF_H * 2,
+            0, ISO_HALF_H,
+          ]);
+          tile.setInteractive(diamond, Phaser.Geom.Polygon.Contains);
+          if (tile.input) tile.input.cursor = 'pointer';
+          tile.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
+            if (this.inputLocked || pointer.rightButtonDown() || pointer.middleButtonDown()) {
+              return;
+            }
+            useGameStore.getState().openModal('FOREST');
+          });
+        } else if (isMainPath || col < PLOT_START_COL || row < PLOT_START_ROW) {
           const diamond = new Phaser.Geom.Polygon([
             ISO_HALF_W, 0,
             ISO_HALF_W * 2, ISO_HALF_H,
@@ -408,6 +455,211 @@ export class FarmScene extends Phaser.Scene {
     });
   }
 
+  private buildForestBridgeAndLake(): void {
+    const col = 10.1;
+    const row = 9.7;
+    const pos = gridToIso(col, row);
+
+    this.add
+      .image(pos.x, pos.y + 18, 'soft-shadow')
+      .setScale(1.4, 0.9)
+      .setAlpha(0.55)
+      .setDepth(isoDepth(col, row, 140));
+
+    this.bridgeSprite = this.add
+      .image(pos.x, pos.y + 16, 'forest-bridge')
+      .setOrigin(0.5, 0.72)
+      .setScale(0.62)
+      .setAlpha(0.58)
+      .setTint(0x9ca3af)
+      .setDepth(isoDepth(col + 0.3, row + 0.3, 195))
+      .setInteractive({ useHandCursor: true });
+
+    this.bridgeSprite.on('pointerover', () => {
+      if (!this.inputLocked) this.bridgeSprite.setScale(0.65);
+    });
+    this.bridgeSprite.on('pointerout', () => {
+      this.bridgeSprite.setScale(0.62);
+    });
+    this.bridgeSprite.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
+      if (this.inputLocked || pointer.rightButtonDown()) return;
+      const repaired = Boolean(useGameStore.getState().player?.worldState.bridgeRepaired);
+      useGameStore.getState().openModal(repaired ? 'FOREST' : 'BUILDINGS');
+    });
+
+    this.bridgeLabel = this.add
+      .text(pos.x + 8, pos.y - 98, 'Cầu gỗ cũ · Bấm sửa để mở Hồ cá', {
+        fontFamily: 'system-ui, sans-serif',
+        fontSize: '11px',
+        fontStyle: 'bold',
+        color: '#bae6fd',
+        backgroundColor: '#0c4a6ed9',
+        padding: { x: 8, y: 4 },
+      })
+      .setOrigin(0.5)
+      .setDepth(965)
+      .setInteractive({ useHandCursor: true });
+
+    this.bridgeLabel.on('pointerdown', () => {
+      if (this.inputLocked) return;
+      const repaired = Boolean(useGameStore.getState().player?.worldState.bridgeRepaired);
+      useGameStore.getState().openModal(repaired ? 'FOREST' : 'BUILDINGS');
+    });
+
+    // Gentle shimmering water sparkles on the forest lake
+    const lakeSpots = [
+      { col: 10.8, row: 10.4 },
+      { col: 11.4, row: 9.6 },
+      { col: 11.2, row: 11.0 },
+    ];
+    lakeSpots.forEach((spot, i) => {
+      const lp = gridToIso(spot.col, spot.row);
+      const glint = this.add
+        .image(lp.x, lp.y - 4, 'fx-sparkle')
+        .setTint(0xe0f2fe)
+        .setScale(0.55)
+        .setAlpha(0.35)
+        .setDepth(isoDepth(spot.col, spot.row, 160));
+      this.tweens.add({
+        targets: glint,
+        alpha: { from: 0.2, to: 0.85 },
+        scale: { from: 0.45, to: 0.72 },
+        duration: 1400 + i * 420,
+        yoyo: true,
+        repeat: -1,
+        ease: 'Sine.easeInOut',
+      });
+    });
+  }
+
+  private buildNorthernForgeAndFestival(): void {
+    // Chapter 4: Jack's Blacksmith Forge (north clearing)
+    const forgeCol = 7.4;
+    const forgeRow = 2.3;
+    const forgePos = gridToIso(forgeCol, forgeRow);
+
+    this.add
+      .image(forgePos.x, forgePos.y + 28, 'soft-shadow')
+      .setScale(1.85, 1.35)
+      .setAlpha(0.65)
+      .setDepth(isoDepth(forgeCol, forgeRow, 140));
+
+    this.forgeSprite = this.add
+      .image(forgePos.x, forgePos.y + 34, 'blacksmith-forge')
+      .setOrigin(0.5, 0.8)
+      .setScale(0.66)
+      .setAlpha(0.52)
+      .setTint(0x9ca3af)
+      .setDepth(isoDepth(forgeCol + 0.5, forgeRow + 0.5, 200))
+      .setInteractive({ useHandCursor: true });
+
+    this.forgeSprite.on('pointerover', () => {
+      if (!this.inputLocked) this.forgeSprite.setScale(0.69);
+    });
+    this.forgeSprite.on('pointerout', () => {
+      this.forgeSprite.setScale(0.66);
+    });
+    this.forgeSprite.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
+      if (this.inputLocked || pointer.rightButtonDown()) return;
+      const restored = Boolean(useGameStore.getState().player?.worldState.forgeRestored);
+      useGameStore.getState().openModal(restored ? 'MOUNTAIN' : 'BUILDINGS');
+    });
+
+    this.forgeLabel = this.add
+      .text(forgePos.x, forgePos.y - 148, 'Lò rèn cũ · Bấm để khôi phục', {
+        fontFamily: 'system-ui, sans-serif',
+        fontSize: '11px',
+        fontStyle: 'bold',
+        color: '#fed7aa',
+        backgroundColor: '#431407d9',
+        padding: { x: 8, y: 4 },
+      })
+      .setOrigin(0.5)
+      .setDepth(965)
+      .setInteractive({ useHandCursor: true });
+
+    this.forgeLabel.on('pointerdown', () => {
+      if (this.inputLocked) return;
+      const restored = Boolean(useGameStore.getState().player?.worldState.forgeRestored);
+      useGameStore.getState().openModal(restored ? 'MOUNTAIN' : 'BUILDINGS');
+    });
+
+    // Chapter 5: Harvest Festival Pavilion (west-center plaza)
+    const festCol = 1.6;
+    const festRow = 5.6;
+    const festPos = gridToIso(festCol, festRow);
+
+    this.festivalShadow = this.add
+      .image(festPos.x, festPos.y + 30, 'soft-shadow')
+      .setScale(2.0, 1.45)
+      .setAlpha(0.72)
+      .setDepth(isoDepth(festCol, festRow, 140))
+      .setVisible(false);
+
+    this.festivalSprite = this.add
+      .image(festPos.x, festPos.y + 36, 'festival-stage')
+      .setOrigin(0.5, 0.8)
+      .setScale(0.68)
+      .setDepth(isoDepth(festCol + 0.5, festRow + 0.5, 200))
+      .setVisible(false)
+      .setInteractive({ useHandCursor: true });
+
+    this.festivalSprite.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
+      if (this.inputLocked || pointer.rightButtonDown()) return;
+      useGameStore.getState().openModal('FESTIVAL');
+    });
+
+    this.festivalLabel = this.add
+      .text(festPos.x, festPos.y - 160, 'Quảng trường Lễ hội Mùa màng', {
+        fontFamily: 'system-ui, sans-serif',
+        fontSize: '11px',
+        fontStyle: 'bold',
+        color: '#fbcfe8',
+        backgroundColor: '#500724d9',
+        padding: { x: 9, y: 4 },
+      })
+      .setOrigin(0.5)
+      .setDepth(975)
+      .setVisible(false);
+  }
+
+  private buildDecorations(): void {
+    const placeDeco = (
+      id: string,
+      texture: string,
+      spots: { col: number; row: number; scale: number }[],
+    ) => {
+      const sprites: Phaser.GameObjects.Image[] = [];
+      for (const s of spots) {
+        const pos = gridToIso(s.col, s.row);
+        const img = this.add
+          .image(pos.x, pos.y + 6, texture)
+          .setOrigin(0.5, 0.88)
+          .setScale(s.scale)
+          .setDepth(isoDepth(s.col, s.row, 205))
+          .setVisible(false);
+        this.tweens.add({
+          targets: img,
+          y: pos.y + 3,
+          duration: 1800,
+          yoyo: true,
+          repeat: -1,
+          ease: 'Sine.easeInOut',
+        });
+        sprites.push(img);
+      }
+      this.decorationVisuals.set(id, sprites);
+    };
+
+    placeDeco('deco_lantern', 'deco-lantern', [
+      { col: 4.1, row: 4.2, scale: 0.9 },
+      { col: 7.2, row: 4.6, scale: 0.9 },
+    ]);
+    placeDeco('deco_flower_arch', 'deco-flower-arch', [{ col: 6.1, row: 4.9, scale: 0.88 }]);
+    placeDeco('deco_fountain', 'deco-fountain', [{ col: 2.4, row: 7.4, scale: 0.85 }]);
+    placeDeco('deco_windmill', 'deco-windmill', [{ col: 1.0, row: 9.0, scale: 0.95 }]);
+  }
+
   private buildFarmPlots(): void {
     const initialPlots = useGameStore.getState().plots;
     const hitDiamond = new Phaser.Geom.Polygon([
@@ -638,6 +890,7 @@ export class FarmScene extends Phaser.Scene {
     createNpc('henry', 'npc-henry', 'Bác Henry', 4.3, 5.15, true);
     createNpc('mia', 'npc-mia', 'Mia', 9.7, 5.15, true);
     this.jackGroup = createNpc('jack', 'npc-jack', 'Thợ rèn Jack', 8.35, 4.7, false);
+    this.lunaGroup = createNpc('luna', 'npc-luna', 'Luna · Rừng Đông', 9.65, 7.65, false);
 
     // Playable 2.5D farmer character
     const pPos = gridToIso(this.playerCol, this.playerRow);
@@ -669,7 +922,7 @@ export class FarmScene extends Phaser.Scene {
       { col: 11.2, row: 1.6, scale: 0.6 },
       { col: 1.0, row: 7.1, scale: 0.56 },
       { col: 1.2, row: 11.2, scale: 0.6 },
-      { col: 10.9, row: 9.8, scale: 0.6 },
+      { col: 11.5, row: 7.4, scale: 0.58 },
       { col: 8.6, row: 11.2, scale: 0.52 },
     ];
 
@@ -872,6 +1125,14 @@ export class FarmScene extends Phaser.Scene {
     const barnBuilt = Boolean(ws?.barnBuilt);
     const marketRestored = Boolean(ws?.marketRestored);
     const jackReturned = Boolean(ws?.jackReturned);
+    const forestUnlocked =
+      Boolean(ws?.forestUnlocked) ||
+      Boolean(ws?.bridgeRepaired) ||
+      (state.player?.level ?? 1) >= 5;
+    const bridgeRepaired = Boolean(ws?.bridgeRepaired);
+    const forgeRestored = Boolean(ws?.forgeRestored);
+    const festivalHeld = Boolean(ws?.festivalHeld);
+    const placedDecos = new Set(state.player?.placedDecorations ?? []);
 
     // 1. Farmhouse world state
     const expectedTexture = houseRepaired ? 'house-repaired' : 'house-damaged';
@@ -928,6 +1189,63 @@ export class FarmScene extends Phaser.Scene {
       this.jackGroup.label.setVisible(false);
     }
 
+    // 4b. Luna & Wooden Forest Bridge in Chapter 3
+    if (forestUnlocked && !this.lunaGroup.sprite.visible) {
+      this.lunaGroup.sprite.setVisible(true);
+      this.lunaGroup.shadow.setVisible(true);
+      this.lunaGroup.label.setVisible(true);
+      this.playPlotActionBurst(this.lunaGroup.sprite.x, this.lunaGroup.sprite.y - 50, 'HARVEST');
+    } else if (!forestUnlocked) {
+      this.lunaGroup.sprite.setVisible(false);
+      this.lunaGroup.shadow.setVisible(false);
+      this.lunaGroup.label.setVisible(false);
+    }
+
+    if (bridgeRepaired) {
+      if (this.bridgeSprite.alpha < 0.99) {
+        this.bridgeSprite.setAlpha(1).clearTint();
+        this.playPlotActionBurst(this.bridgeSprite.x, this.bridgeSprite.y - 40, 'HARVEST');
+      }
+      this.bridgeLabel.setText('Hồ rừng phía Đông · Bấm câu cá');
+      this.bridgeLabel.setColor('#a7f3d0');
+    } else {
+      this.bridgeSprite.setAlpha(0.58).setTint(0x9ca3af);
+      this.bridgeLabel.setText('Cầu gỗ cũ · Bấm sửa để mở Hồ cá');
+      this.bridgeLabel.setColor('#bae6fd');
+    }
+
+    // 4c. Chapter 4 Jack's Forge & Chapter 5 Festival Stage + Decorations
+    if (forgeRestored) {
+      if (this.forgeSprite.alpha < 0.99) {
+        this.forgeSprite.setAlpha(1).clearTint();
+        this.playPlotActionBurst(this.forgeSprite.x, this.forgeSprite.y - 60, 'HARVEST');
+      }
+      this.forgeLabel.setText('Lò rèn Jack · Mỏ & Chế tác');
+      this.forgeLabel.setColor('#fde68a');
+    } else {
+      this.forgeSprite.setAlpha(0.52).setTint(0x9ca3af);
+      this.forgeLabel.setText('Lò rèn cũ · Bấm để khôi phục');
+      this.forgeLabel.setColor('#fed7aa');
+    }
+
+    if (festivalHeld && !this.festivalSprite.visible) {
+      this.festivalSprite.setVisible(true);
+      this.festivalShadow.setVisible(true);
+      this.festivalLabel.setVisible(true);
+      this.playPlotActionBurst(this.festivalSprite.x, this.festivalSprite.y - 70, 'HARVEST');
+    } else if (!festivalHeld) {
+      this.festivalSprite.setVisible(false);
+      this.festivalShadow.setVisible(false);
+      this.festivalLabel.setVisible(false);
+    }
+
+    for (const [decoId, sprites] of this.decorationVisuals.entries()) {
+      const visible = placedDecos.has(decoId);
+      for (const sprite of sprites) {
+        sprite.setVisible(visible);
+      }
+    }
+
     // 5. Village Gate milestone label
     const villageReady = Boolean(ws?.villageUnlocked || marketRestored);
     this.gateLabel.setText(
@@ -940,6 +1258,10 @@ export class FarmScene extends Phaser.Scene {
     // 6. Dynamic NPC Quest Bubbles
     for (const [npcId, badge] of this.npcBadges.entries()) {
       if (npcId === 'jack' && !jackReturned) {
+        badge.setVisible(false);
+        continue;
+      }
+      if (npcId === 'luna' && !forestUnlocked) {
         badge.setVisible(false);
         continue;
       }

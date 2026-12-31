@@ -7,5 +7,6 @@ import { OrderService } from './order.service';
   imports: [InventoryModule],
   controllers: [OrderController],
   providers: [OrderService],
+  exports: [OrderService],
 })
 export class OrderModule {}

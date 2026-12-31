@@ -7,5 +7,6 @@ import { FarmService } from './farm.service';
   imports: [InventoryModule],
   controllers: [FarmController],
   providers: [FarmService],
+  exports: [FarmService],
 })
 export class FarmModule {}

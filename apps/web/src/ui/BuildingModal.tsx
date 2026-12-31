@@ -58,7 +58,13 @@ export function BuildingModal() {
                   : '/assets/sprites/house-damaged.png'
                 : building.id === 'livestock_barn'
                   ? '/assets/sprites/barn-coop.png'
-                  : '/assets/sprites/market-stall.png';
+                  : building.id === 'forest_bridge'
+                    ? '/assets/sprites/forest-bridge.png'
+                    : building.id === 'blacksmith_forge'
+                      ? '/assets/sprites/blacksmith-forge.png'
+                      : building.id === 'festival_stage'
+                        ? '/assets/sprites/festival-stage.png'
+                        : '/assets/sprites/market-stall.png';
 
             return (
               <div

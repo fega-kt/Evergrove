@@ -32,5 +32,53 @@
       "quest_015"
     ],
     "milestoneDescription": "Dựng chuồng trại; thu hoạch trứng & sữa; giao đơn hàng đầu tiên; đón thợ rèn Jack trở về."
+  },
+  {
+    "id": "chapter_03",
+    "order": 3,
+    "title": "Khu rừng bí ẩn",
+    "recommendedLevelRange": [5, 15],
+    "summary": "Gặp nhà thực vật học Luna ở bìa rừng phía Đông, hái thảo mộc bản địa, sửa cây cầu gỗ mở Hồ câu cá, nhân giống Oải hương & Việt quất rừng và hoàn thành Bộ sưu tập thực vật.",
+    "status": "COMPLETE",
+    "mainQuestIds": [
+      "quest_016",
+      "quest_017",
+      "quest_018",
+      "quest_019",
+      "quest_020"
+    ],
+    "milestoneDescription": "Sửa cây cầu gỗ phía Đông; mở Hồ câu cá; nhân giống cây bản địa và hoàn thành Bộ sưu tập thực vật của Luna."
+  },
+  {
+    "id": "chapter_04",
+    "order": 4,
+    "title": "Vùng núi phía Bắc",
+    "recommendedLevelRange": [6, 25],
+    "summary": "Khôi phục Lò rèn của Thợ rèn Jack, khai thác khoáng sản vùng núi, nâng cấp nông cụ Đồng/Bạc và vận hành chuỗi chế biến thương mại.",
+    "status": "COMPLETE",
+    "mainQuestIds": [
+      "quest_021",
+      "quest_022",
+      "quest_023",
+      "quest_024",
+      "quest_025"
+    ],
+    "milestoneDescription": "Khôi phục Lò rèn Jack; nâng cấp công cụ; chế tác sản phẩm thủ công và mở tuyến thương mại vùng núi."
+  },
+  {
+    "id": "chapter_05",
+    "order": 5,
+    "title": "Lễ hội mùa màng",
+    "recommendedLevelRange": [8, 40],
+    "summary": "Trang hoàng trang trại bằng đèn lồng & cổng hoa, hoàn thành dự án cộng đồng Quảng trường Lễ hội và cùng toàn thể cư dân tổ chức Lễ hội Mùa màng đầu tiên.",
+    "status": "COMPLETE",
+    "mainQuestIds": [
+      "quest_026",
+      "quest_027",
+      "quest_028",
+      "quest_029",
+      "quest_030"
+    ],
+    "milestoneDescription": "Trang trí trang trại; dựng Quảng trường Lễ hội Mùa màng; mở vòng nội dung hậu truyện & nhiệm vụ hàng ngày."
   }
 ]

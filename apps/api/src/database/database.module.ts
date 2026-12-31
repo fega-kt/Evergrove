@@ -10,6 +10,8 @@ import {
   Player,
   PlayerAnimal,
   PlayerAnimalSchema,
+  PlayerFeature,
+  PlayerFeatureSchema,
   PlayerItem,
   PlayerItemSchema,
   PlayerOrder,
@@ -30,6 +32,7 @@ const featureModule = MongooseModule.forFeature([
   { name: PlayerAnimal.name, schema: PlayerAnimalSchema },
   { name: PlayerOrder.name, schema: PlayerOrderSchema },
   { name: NpcRelationship.name, schema: NpcRelationshipSchema },
+  { name: PlayerFeature.name, schema: PlayerFeatureSchema },
 ]);
 
 @Global()

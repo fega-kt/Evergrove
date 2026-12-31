@@ -175,5 +175,189 @@
     "lines": [
       "Đừng làm quá sức nhé. Lò rèn cũ của nhà mình cũng sắp dọn xong rồi — tới Chapter 4 mình sẽ nâng cấp công cụ giúp cậu."
     ]
+  },
+  {
+    "id": "dlg_luna_forest_intro",
+    "npcId": "luna",
+    "context": "forest_intro",
+    "questId": "quest_016",
+    "lines": [
+      "Chào cậu! Mình là Luna, nhà thực vật học mới tới khảo sát khu rừng phía Đông của Happy Valley.",
+      "Nhờ trang trại của cậu hồi sinh mà hệ thực vật ven rừng cũng bắt đầu đâm chồi trở lại đấy!",
+      "Cậu thử bấm vào khu Rừng phía Đông để hái 3 mẫu thực vật bản địa đầu tiên cùng mình nhé."
+    ]
+  },
+  {
+    "id": "dlg_luna_bridge",
+    "npcId": "luna",
+    "context": "repair_bridge",
+    "questId": "quest_017",
+    "lines": [
+      "Các mẫu nấm và thảo mộc này tươi quá! Xa hơn phía sau tán thông còn có một hồ nước trong vắt nữa.",
+      "Tiếc là cây cầu gỗ cũ đã mục sau trận bão năm xưa. Cậu giúp mình khôi phục Cây cầu gỗ phía Đông nhé!"
+    ]
+  },
+  {
+    "id": "dlg_luna_fishing",
+    "npcId": "luna",
+    "context": "forest_fishing",
+    "questId": "quest_018",
+    "lines": [
+      "Cây cầu gỗ trông vững chãi và đẹp quá! Hồ rừng đã mở rồi — cá chép suối và cả cá Koi vàng đang bơi lấp lánh kia kìa!",
+      "Cậu thử thả cần câu 3 con cá để kiểm tra hệ sinh thái hồ nhé."
+    ]
+  },
+  {
+    "id": "dlg_luna_native_crops",
+    "npcId": "luna",
+    "context": "native_crops",
+    "questId": "quest_019",
+    "lines": [
+      "Mình tìm thấy hai giống cây bản địa quý của thung lũng: Hoa oải hương và Việt quất rừng!",
+      "Cậu thử gieo trồng và thu hoạch mỗi loại 3 lứa trên trang trại nhé — đảm bảo Mia sẽ mê tít!"
+    ]
+  },
+  {
+    "id": "dlg_luna_codex",
+    "npcId": "luna",
+    "context": "botanical_codex",
+    "questId": "quest_020",
+    "lines": [
+      "Sổ tay thực vật của chúng ta sắp dày kín rồi! Cậu cố gắng khám phá ít nhất 4 loài thực vật bản địa và chia sẻ thêm vài món quà thiên nhiên với mình nhé.",
+      "Khi hoàn thành, con đường lên Vùng núi phía Bắc của Chapter 4 sẽ sớm lộ diện!"
+    ]
+  },
+  {
+    "id": "dlg_luna_bridge_done",
+    "npcId": "luna",
+    "context": "bridge_repaired",
+    "questId": null,
+    "lines": [
+      "Đứng trên cây cầu gỗ nghe tiếng nước chảy thật yên bình cậu nhỉ!",
+      "Cứ ghé khu rừng hái thảo mộc hoặc câu cá bất cứ lúc nào cậu muốn thư giãn nhé."
+    ]
+  },
+  {
+    "id": "dlg_luna_default",
+    "npcId": "luna",
+    "context": "default",
+    "questId": null,
+    "lines": [
+      "Khu rừng phía Đông lúc nào cũng có điều kỳ diệu ẩn sau làn sương sớm. Đừng quên xem Sổ tay thực vật của chúng mình nhé!"
+    ]
+  },
+  {
+    "id": "dlg_jack_forge_intro",
+    "npcId": "jack",
+    "context": "forge_intro",
+    "questId": "quest_021",
+    "lines": [
+      "Lối lên Vùng núi phía Bắc thông rồi đấy. Lò rèn cũ của ông nội mình chỉ cần thêm ít gỗ, đá là đỏ lửa lại ngay.",
+      "Cậu giúp mình khôi phục Lò rèn nhé — sửa xong mình mở lối vào mỏ quặng và rèn nông cụ xịn cho cậu!"
+    ]
+  },
+  {
+    "id": "dlg_jack_mining",
+    "npcId": "jack",
+    "context": "mountain_mining",
+    "questId": "quest_022",
+    "lines": [
+      "Ngọn lửa lò rèn sáng lại rồi! Nghe tiếng búa gõ mà nhớ ngày xưa quá.",
+      "Cậu lên Mỏ phía Bắc đào thử 3 lượt quặng đồng, sắt, bạc mang về đây nhé."
+    ]
+  },
+  {
+    "id": "dlg_jack_upgrade",
+    "npcId": "jack",
+    "context": "upgrade_tool",
+    "questId": "quest_023",
+    "lines": [
+      "Quặng đồng vùng này tinh khiết lắm! Đủ 4 Quặng đồng và 4 Gỗ là mình rèn ngay bộ Nông cụ Đồng giúp cây lớn nhanh hơn 15% đấy."
+    ]
+  },
+  {
+    "id": "dlg_mia_crafting",
+    "npcId": "mia",
+    "context": "valley_crafting",
+    "questId": "quest_024",
+    "lines": [
+      "Nhờ lò rèn của anh Jack mà ta có thể làm bánh mì quê, mứt dâu việt quất, tinh dầu oải hương và thỏi đồng rồi!",
+      "Hàng thủ công bán được giá gấp đôi nông sản thô luôn — cậu thử chế tác 3 món xem nhé!"
+    ]
+  },
+  {
+    "id": "dlg_jack_trade",
+    "npcId": "jack",
+    "context": "mountain_trade",
+    "questId": "quest_025",
+    "lines": [
+      "Thương lái vùng núi vừa gửi thư đặt hàng thỏi đồng rèn và đặc sản của Happy Valley.",
+      "Hoàn thành nốt đợt này là cả thung lũng dư dả kinh phí mở Lễ hội Mùa màng rồi đấy!"
+    ]
+  },
+  {
+    "id": "dlg_henry_festival_prep",
+    "npcId": "henry",
+    "context": "festival_prep",
+    "questId": "quest_026",
+    "lines": [
+      "Bao nhiêu năm rồi bác mới lại thấy Happy Valley đông vui thế này!",
+      "Cháu nướng ít Bánh mì quê thơm và thử đặt món trang trí đầu tiên lên sân vườn để chuẩn bị cho Lễ hội Mùa màng nhé!"
+    ]
+  },
+  {
+    "id": "dlg_mia_festival_colors",
+    "npcId": "mia",
+    "context": "festival_colors",
+    "questId": "quest_027",
+    "lines": [
+      "Đèn lồng và cổng hoa nhìn ấm áp quá! Cậu đặt thêm món trang trí nữa rồi bán ít hàng gây quỹ dựng Quảng trường Lễ hội nhé!"
+    ]
+  },
+  {
+    "id": "dlg_luna_community",
+    "npcId": "luna",
+    "context": "festival_community",
+    "questId": "quest_028",
+    "lines": [
+      "Mình đã chuẩn bị xong vòng hoa oải hương cho đêm hội rồi! Cậu tặng vài món quà mời mọi người và thử hoàn thành 1 Nhiệm vụ Hàng ngày nhé."
+    ]
+  },
+  {
+    "id": "dlg_henry_stage",
+    "npcId": "henry",
+    "context": "festival_stage",
+    "questId": "quest_029",
+    "lines": [
+      "Mọi người đều đã góp sức rồi! Giờ chỉ còn dựng Quảng trường Lễ hội Mùa màng là tiếng nhạc sẽ vang khắp thung lũng!"
+    ]
+  },
+  {
+    "id": "dlg_mia_finale",
+    "npcId": "mia",
+    "context": "festival_finale",
+    "questId": "quest_030",
+    "lines": [
+      "Lễ hội Mùa màng chính thức khai mạc rồi!! Cảm ơn cậu vì đã hồi sinh cả Happy Valley!",
+      "Hãy đi một vòng chia vui cùng Bác Henry, anh Jack và Luna nhé — thung lũng này mãi là nhà của chúng ta!"
+    ]
+  },
+  {
+    "id": "dlg_festival_henry",
+    "npcId": "henry",
+    "context": "festival_held",
+    "questId": null,
+    "lines": [
+      "Cháu làm được điều mà cả thung lũng mong chờ suốt bao năm qua rồi. Chúc mừng Lễ hội Mùa màng, người hùng của Happy Valley!"
+    ]
+  },
+  {
+    "id": "dlg_festival_jack",
+    "npcId": "jack",
+    "context": "festival_held",
+    "questId": null,
+    "lines": [
+      "...Đêm hội đẹp thật đấy. Cảm ơn cậu đã kéo mọi người quay về đây. Lò rèn của mình lúc nào cũng mở cửa cho cậu."
+    ]
   }
 ]

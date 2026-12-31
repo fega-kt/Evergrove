@@ -11,11 +11,16 @@ import {
   GameplayEventType,
   PlotState,
   type ClearPlotResponseDto,
+  type GameplayEventPayload,
   type HarvestPlotResponseDto,
   type InventoryItemDto,
   type PlantPlotResponseDto,
 } from '@happy-valley/shared';
-import { CROPS_BY_ID } from '@happy-valley/game-data';
+import {
+  BOTANICAL_ITEM_IDS,
+  CROPS_BY_ID,
+  TOOL_TIERS_BY_TIER,
+} from '@happy-valley/game-data';
 import {
   FarmPlot,
   Player,
@@ -126,7 +131,10 @@ export class FarmService {
     await this.inventoryService.consumeItem(playerObjectId, crop.seedItemId, 1);
 
     const now = new Date();
-    const harvestableAt = new Date(now.getTime() + crop.growthDurationSec * 1000);
+    const tierDef = TOOL_TIERS_BY_TIER.get(player.toolTier ?? 1);
+    const speedFactor = 1 - (tierDef?.growthSpeedBonusPct ?? 0) / 100;
+    const effectiveGrowthSec = Math.max(5, Math.round(crop.growthDurationSec * speedFactor));
+    const harvestableAt = new Date(now.getTime() + effectiveGrowthSec * 1000);
 
     const updatedPlot = await this.farmPlotModel.findOneAndUpdate(
       { playerId: playerObjectId, plotIndex, state: PlotState.EMPTY },
@@ -212,25 +220,55 @@ export class FarmService {
       throw new ConflictException('Dữ liệu giống cây trên ô đất không hợp lệ.');
     }
 
+    const playerBeforeHarvest = await this.playerModel.findById(playerObjectId).lean();
+    const harvestTierDef = TOOL_TIERS_BY_TIER.get(playerBeforeHarvest?.toolTier ?? 1);
+    const doubleChance = (harvestTierDef?.doubleHarvestChancePct ?? 0) / 100;
+    const bonusDouble = doubleChance > 0 && Math.random() < doubleChance ? 1 : 0;
+
     const harvested: InventoryItemDto = {
       itemId: crop.harvestItemId,
-      quantity: crop.harvestQuantity,
+      quantity: crop.harvestQuantity + bonusDouble,
     };
 
     await this.inventoryService.addItem(playerObjectId, harvested.itemId, harvested.quantity);
+    let totalXp = crop.xpReward;
+    const isBotanicalCrop = (BOTANICAL_ITEM_IDS as readonly string[]).includes(
+      harvested.itemId,
+    );
+    let newlyDiscoveredBotanical = false;
+    if (isBotanicalCrop) {
+      newlyDiscoveredBotanical = await this.gameStateService.recordDiscovery(
+        playerObjectId,
+        harvested.itemId,
+      );
+      if (newlyDiscoveredBotanical) {
+        totalXp += 15;
+      }
+    }
+
     const { player, leveledUp } = await this.gameStateService.grantXp(
       playerObjectId,
-      crop.xpReward,
+      totalXp,
     );
 
-    const quests = await this.questEngine.recordEvents(playerId, [
+    const events: GameplayEventPayload[] = [
       {
         playerId,
         type: GameplayEventType.HARVEST,
         targetId: crop.id,
         quantity: harvested.quantity,
       },
-    ]);
+    ];
+    if (newlyDiscoveredBotanical) {
+      events.push({
+        playerId,
+        type: GameplayEventType.DISCOVER_BOTANICAL,
+        targetId: harvested.itemId,
+        quantity: 1,
+      });
+    }
+
+    const quests = await this.questEngine.recordEvents(playerId, events);
     const inventory = await this.inventoryService.getInventory(playerObjectId);
 
     return {
@@ -244,7 +282,7 @@ export class FarmService {
         harvestableAt: null,
       },
       harvested,
-      xpGained: crop.xpReward,
+      xpGained: totalXp,
       leveledUp,
       player: this.gameStateService.toPlayerDto(player),
       inventory,

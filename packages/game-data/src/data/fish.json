@@ -1,0 +1,30 @@
+[
+  {
+    "itemId": "river_carp",
+    "rarity": "COMMON",
+    "weight": 44,
+    "xpReward": 20,
+    "sizeRangeCm": [18, 34]
+  },
+  {
+    "itemId": "silver_trout",
+    "rarity": "COMMON",
+    "weight": 32,
+    "xpReward": 28,
+    "sizeRangeCm": [24, 42]
+  },
+  {
+    "itemId": "emerald_perch",
+    "rarity": "UNCOMMON",
+    "weight": 17,
+    "xpReward": 42,
+    "sizeRangeCm": [28, 48]
+  },
+  {
+    "itemId": "golden_koi",
+    "rarity": "RARE",
+    "weight": 7,
+    "xpReward": 75,
+    "sizeRangeCm": [40, 68]
+  }
+]

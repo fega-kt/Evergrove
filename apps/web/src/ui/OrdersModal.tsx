@@ -1,10 +1,12 @@
 import { CHARACTERS_BY_ID, ITEMS_BY_ID } from '@happy-valley/game-data';
 import { useGameStore } from '../store/useGameStore';
+import { ItemIcon } from './ItemIcon';
 
 const PORTRAITS: Record<string, string> = {
   henry: '/assets/sprites/npc-henry.png',
   mia: '/assets/sprites/npc-mia.png',
   jack: '/assets/sprites/npc-jack.png',
+  luna: '/assets/sprites/npc-luna.png',
 };
 
 export function OrdersModal() {
@@ -97,10 +99,7 @@ export function OrdersModal() {
                           className="flex items-center justify-between rounded-xl bg-stone-900/80 px-2.5 py-1.5 text-xs"
                         >
                           <div className="flex items-center gap-2">
-                            <span
-                              className="h-3.5 w-3.5 rounded-full border border-white/25"
-                              style={{ backgroundColor: def?.colorHex ?? '#facc15' }}
-                            />
+                            <ItemIcon itemId={req.itemId} size="xs" />
                             <span className="text-stone-100">{def?.name ?? req.itemId}</span>
                           </div>
                           <span

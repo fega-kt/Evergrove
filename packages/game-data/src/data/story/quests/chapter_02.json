@@ -136,6 +136,6 @@
       ],
       "unlockFeatures": ["chapter_03_forest"]
     },
-    "nextQuestIds": []
+    "nextQuestIds": ["quest_016"]
   }
 ]

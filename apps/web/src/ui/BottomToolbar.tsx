@@ -1,6 +1,7 @@
 import { AnimalState, QuestStatus } from '@happy-valley/shared';
 import { GAME_DATA } from '@happy-valley/game-data';
 import { useGameStore, type FarmTool } from '../store/useGameStore';
+import { ItemIcon } from './ItemIcon';
 
 const TOOLS: { id: FarmTool; label: string }[] = [
   { id: 'CLEAR', label: 'Dọn cỏ' },
@@ -15,6 +16,9 @@ export function BottomToolbar() {
   const quests = useGameStore((s) => s.quests);
   const animals = useGameStore((s) => s.animals);
   const orders = useGameStore((s) => s.orders);
+  const forest = useGameStore((s) => s.forest);
+  const mountain = useGameStore((s) => s.mountain);
+  const dailyQuests = useGameStore((s) => s.dailyQuests);
   const serverTimeOffsetMs = useGameStore((s) => s.serverTimeOffsetMs);
   const selectedTool = useGameStore((s) => s.selectedTool);
   const selectedCropId = useGameStore((s) => s.selectedCropId);
@@ -33,6 +37,23 @@ export function BottomToolbar() {
   ).length;
   const readyAnimalsCount = animals.filter(
     (a) => a.state === AnimalState.PRODUCING && a.readyAt && Date.parse(a.readyAt) <= nowMs,
+  ).length;
+  const forestUnlocked =
+    Boolean(player?.worldState.forestUnlocked) ||
+    Boolean(player?.worldState.bridgeRepaired) ||
+    playerLevel >= 5;
+  const readyForestSpotsCount = forestUnlocked
+    ? forest.spots.filter((s) => !s.readyAt || Date.parse(s.readyAt) <= nowMs).length
+    : 0;
+  const mountainUnlocked =
+    Boolean(player?.worldState.mountainUnlocked) ||
+    Boolean(player?.worldState.forgeRestored) ||
+    playerLevel >= 6;
+  const readyMineNodesCount = mountainUnlocked
+    ? mountain.nodes.filter((n) => !n.readyAt || Date.parse(n.readyAt) <= nowMs).length
+    : 0;
+  const claimableDailiesCount = dailyQuests.filter(
+    (d) => !d.claimed && d.progress >= d.targetQuantity,
   ).length;
 
   const anyBuildingRepairable =
@@ -59,7 +80,7 @@ export function BottomToolbar() {
                 type="button"
                 disabled={locked}
                 onClick={() => setSelectedCropId(crop.id)}
-                className={`rounded-lg px-2.5 py-1 text-xs font-medium transition ${
+                className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition ${
                   locked
                     ? 'cursor-not-allowed bg-stone-900 text-stone-500'
                     : selectedCropId === crop.id
@@ -69,7 +90,10 @@ export function BottomToolbar() {
                         : 'bg-stone-800/70 text-stone-400 hover:bg-stone-700'
                 }`}
               >
-                {crop.name} {locked ? `(Lv.${crop.unlockLevel})` : `×${count}`}
+                <ItemIcon itemId={crop.seedItemId} size="xs" />
+                <span>
+                  {crop.name} {locked ? `(Lv.${crop.unlockLevel})` : `×${count}`}
+                </span>
               </button>
             );
           })}
@@ -139,6 +163,45 @@ export function BottomToolbar() {
           {readyAnimalsCount > 0 && (
             <span className="ml-1.5 rounded-full bg-yellow-300 px-1.5 py-0.5 text-[10px] font-bold text-stone-950">
               {readyAnimalsCount}
+            </span>
+          )}
+        </button>
+
+        <button
+          type="button"
+          onClick={() => openModal('FOREST')}
+          className="rounded-xl border border-teal-300/40 bg-teal-500/15 px-3 py-2 text-xs font-semibold text-teal-200 transition hover:bg-teal-500/25"
+        >
+          Khu rừng
+          {readyForestSpotsCount > 0 && (
+            <span className="ml-1.5 rounded-full bg-teal-300 px-1.5 py-0.5 text-[10px] font-bold text-stone-950">
+              {readyForestSpotsCount}
+            </span>
+          )}
+        </button>
+
+        <button
+          type="button"
+          onClick={() => openModal('MOUNTAIN')}
+          className="rounded-xl border border-orange-300/40 bg-orange-500/15 px-3 py-2 text-xs font-semibold text-orange-200 transition hover:bg-orange-500/25"
+        >
+          Mỏ &amp; Lò rèn
+          {readyMineNodesCount > 0 && (
+            <span className="ml-1.5 rounded-full bg-orange-300 px-1.5 py-0.5 text-[10px] font-bold text-stone-950">
+              {readyMineNodesCount}
+            </span>
+          )}
+        </button>
+
+        <button
+          type="button"
+          onClick={() => openModal('FESTIVAL')}
+          className="rounded-xl border border-pink-300/40 bg-pink-500/15 px-3 py-2 text-xs font-semibold text-pink-200 transition hover:bg-pink-500/25"
+        >
+          Lễ hội
+          {claimableDailiesCount > 0 && (
+            <span className="ml-1.5 rounded-full bg-pink-300 px-1.5 py-0.5 text-[10px] font-bold text-stone-950">
+              {claimableDailiesCount}
             </span>
           )}
         </button>

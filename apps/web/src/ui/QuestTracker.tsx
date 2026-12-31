@@ -23,7 +23,7 @@ export function QuestTracker() {
     })
     .slice(0, 2);
 
-  const activeChapterId = prioritized[0]?.chapterId ?? 'chapter_02';
+  const activeChapterId = prioritized[0]?.chapterId ?? 'chapter_05';
   const chapter = CHAPTERS_BY_ID.get(activeChapterId) ?? CHAPTERS_BY_ID.get('chapter_01');
   if (!chapter) return null;
 
@@ -44,7 +44,8 @@ export function QuestTracker() {
 
       {prioritized.length === 0 ? (
         <div className="mt-2.5 rounded-xl border border-emerald-400/30 bg-emerald-950/50 p-3 text-xs text-emerald-100">
-          Bạn đã hoàn thành trọn bộ Chapter 1 &amp; Chapter 2! Happy Valley đã sẵn sàng mở lối sang Khu rừng bí ẩn (Chapter 3).
+          Chúc mừng Huyền thoại Happy Valley! Bạn đã hoàn thành trọn bộ 5 Chapter — tiếp tục làm
+          Nhiệm vụ ngày &amp; săn Thành tựu trong mục Lễ hội nhé!
         </div>
       ) : (
         <div className="mt-2.5 space-y-2.5">

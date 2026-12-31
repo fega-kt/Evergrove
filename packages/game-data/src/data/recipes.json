@@ -1,0 +1,72 @@
+[
+  {
+    "id": "recipe_artisan_bread",
+    "name": "Bánh mì quê thơm",
+    "outputItemId": "artisan_bread",
+    "outputQuantity": 1,
+    "requiredLevel": 4,
+    "requiresForge": false,
+    "xpReward": 45,
+    "ingredients": [
+      { "itemId": "wheat", "quantity": 2 },
+      { "itemId": "egg", "quantity": 1 }
+    ],
+    "description": "Ổ bánh mì nướng vàng giòn từ lúa mì và trứng gà tươi — hương vị ấm cúng của Happy Valley."
+  },
+  {
+    "id": "recipe_copper_ingot",
+    "name": "Thỏi đồng rèn",
+    "outputItemId": "copper_ingot",
+    "outputQuantity": 1,
+    "requiredLevel": 5,
+    "requiresForge": true,
+    "xpReward": 60,
+    "ingredients": [
+      { "itemId": "copper_ore", "quantity": 2 },
+      { "itemId": "stone", "quantity": 1 }
+    ],
+    "description": "Nung chảy quặng đồng tại Lò rèn của Jack để đúc thành thỏi đồng nguyên chất."
+  },
+  {
+    "id": "recipe_smoked_fish",
+    "name": "Cá nướng thảo mộc",
+    "outputItemId": "smoked_fish",
+    "outputQuantity": 1,
+    "requiredLevel": 5,
+    "requiresForge": false,
+    "xpReward": 55,
+    "ingredients": [
+      { "itemId": "river_carp", "quantity": 1 },
+      { "itemId": "wild_mushroom", "quantity": 1 }
+    ],
+    "description": "Cá chép suối nướng cùng nấm hương rừng, món ăn đắt khách trên tuyến giao thương."
+  },
+  {
+    "id": "recipe_berry_jam",
+    "name": "Mứt dâu việt quất",
+    "outputItemId": "berry_jam",
+    "outputQuantity": 1,
+    "requiredLevel": 6,
+    "requiresForge": false,
+    "xpReward": 90,
+    "ingredients": [
+      { "itemId": "strawberry", "quantity": 1 },
+      { "itemId": "blueberry", "quantity": 1 }
+    ],
+    "description": "Hũ mứt ngọt thanh hòa quyện giữa dâu tây trang trại và việt quất rừng."
+  },
+  {
+    "id": "recipe_lavender_oil",
+    "name": "Tinh dầu oải hương",
+    "outputItemId": "lavender_oil",
+    "outputQuantity": 1,
+    "requiredLevel": 6,
+    "requiresForge": true,
+    "xpReward": 105,
+    "ingredients": [
+      { "itemId": "lavender", "quantity": 2 },
+      { "itemId": "golden_herb", "quantity": 1 }
+    ],
+    "description": "Chưng cất hoa oải hương cùng thảo mộc ánh vàng thành tinh dầu cao cấp dùng cho Lễ hội Mùa màng."
+  }
+]

@@ -1,0 +1,30 @@
+[
+  {
+    "itemId": "wild_mushroom",
+    "rarity": "COMMON",
+    "weight": 42,
+    "xpReward": 18,
+    "habitat": "Gốc thông ẩm ven đường rừng phía Đông"
+  },
+  {
+    "itemId": "silver_fern",
+    "rarity": "COMMON",
+    "weight": 34,
+    "xpReward": 22,
+    "habitat": "Tảng đá rêu phủ sương sớm trong rừng"
+  },
+  {
+    "itemId": "golden_herb",
+    "rarity": "UNCOMMON",
+    "weight": 17,
+    "xpReward": 35,
+    "habitat": "Khoảng nắng nhỏ giữa tán cây cổ thụ"
+  },
+  {
+    "itemId": "moon_orchid",
+    "rarity": "RARE",
+    "weight": 7,
+    "xpReward": 60,
+    "habitat": "Bờ suối yên tĩnh — loài hoa quý hiếm Luna tìm kiếm"
+  }
+]

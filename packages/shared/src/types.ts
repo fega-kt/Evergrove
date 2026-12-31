@@ -9,6 +9,10 @@ export const ItemCategory = {
   SEED: 'SEED',
   CROP: 'CROP',
   ANIMAL_PRODUCT: 'ANIMAL_PRODUCT',
+  FORAGE: 'FORAGE',
+  FISH: 'FISH',
+  ORE: 'ORE',
+  CRAFTED: 'CRAFTED',
   MATERIAL: 'MATERIAL',
   DECORATION: 'DECORATION',
   TOOL: 'TOOL',
@@ -28,6 +32,13 @@ export const GameplayEventType = {
   REPAIR: 'REPAIR',
   TALK_NPC: 'TALK_NPC',
   CRAFT: 'CRAFT',
+  FORAGE: 'FORAGE',
+  FISH: 'FISH',
+  DISCOVER_BOTANICAL: 'DISCOVER_BOTANICAL',
+  MINE: 'MINE',
+  UPGRADE_TOOL: 'UPGRADE_TOOL',
+  PLACE_DECORATION: 'PLACE_DECORATION',
+  CLAIM_DAILY: 'CLAIM_DAILY',
 } as const;
 export type GameplayEventType =
   (typeof GameplayEventType)[keyof typeof GameplayEventType];
@@ -53,14 +64,34 @@ export const AnimalState = {
 } as const;
 export type AnimalState = (typeof AnimalState)[keyof typeof AnimalState];
 
+export const FeatureKey = {
+  AUTO_FARM: 'AUTO_FARM',
+} as const;
+export type FeatureKey = (typeof FeatureKey)[keyof typeof FeatureKey];
+
 export interface WorldStateDto {
   houseRepaired: boolean;
   barnBuilt: boolean;
   villageUnlocked: boolean;
   marketRestored: boolean;
   jackReturned: boolean;
+  forestUnlocked: boolean;
+  bridgeRepaired: boolean;
+  mountainUnlocked: boolean;
+  forgeRestored: boolean;
+  festivalHeld: boolean;
   unlockedZones: string[];
   flags: Record<string, boolean>;
+}
+
+export interface PlayerStatsDto {
+  totalHarvests: number;
+  totalForages: number;
+  totalFishCaught: number;
+  totalMines: number;
+  totalCrafts: number;
+  totalOrdersDelivered: number;
+  totalGiftsGiven: number;
 }
 
 export interface PlayerDto {
@@ -71,7 +102,12 @@ export interface PlayerDto {
   gold: number;
   xp: number;
   level: number;
+  toolTier: number;
   worldState: WorldStateDto;
+  discoveredItems: string[];
+  placedDecorations: string[];
+  claimedAchievements: string[];
+  stats: PlayerStatsDto;
 }
 
 export interface FarmPlotDto {
@@ -129,14 +165,51 @@ export interface NpcRelationshipDto {
   nextLevelPoints: number | null;
 }
 
+export interface ForestSpotDto {
+  spotIndex: number;
+  name: string;
+  readyAt: string | null;
+}
+
+export interface ForestStateDto {
+  spots: ForestSpotDto[];
+  fishingReadyAt: string | null;
+}
+
+export interface MineNodeDto {
+  nodeIndex: number;
+  name: string;
+  readyAt: string | null;
+}
+
+export interface MountainStateDto {
+  nodes: MineNodeDto[];
+}
+
+export interface DailyQuestDto {
+  dailyId: string;
+  dateKey: string;
+  title: string;
+  type: GameplayEventType;
+  targetQuantity: number;
+  progress: number;
+  rewardGold: number;
+  rewardXp: number;
+  claimed: boolean;
+}
+
 export interface GameStateSnapshotDto {
   player: PlayerDto;
+  enabledFeatures: string[];
   plots: FarmPlotDto[];
   inventory: InventoryItemDto[];
   quests: PlayerQuestDto[];
   animals: PlayerAnimalDto[];
   orders: PlayerOrderDto[];
   relationships: NpcRelationshipDto[];
+  forest: ForestStateDto;
+  mountain: MountainStateDto;
+  dailyQuests: DailyQuestDto[];
   serverTime: string;
 }
 
@@ -252,6 +325,167 @@ export interface GiftNpcResponseDto {
   quests: PlayerQuestDto[];
   serverTime: string;
 }
+
+export interface ForageActionResponseDto {
+  spotIndex: number;
+  foundItem: InventoryItemDto;
+  isNewDiscovery: boolean;
+  xpGained: number;
+  leveledUp: boolean;
+  forest: ForestStateDto;
+  player: PlayerDto;
+  inventory: InventoryItemDto[];
+  quests: PlayerQuestDto[];
+  serverTime: string;
+}
+
+export interface FishActionResponseDto {
+  caughtFish: InventoryItemDto;
+  isNewDiscovery: boolean;
+  xpGained: number;
+  leveledUp: boolean;
+  forest: ForestStateDto;
+  player: PlayerDto;
+  inventory: InventoryItemDto[];
+  quests: PlayerQuestDto[];
+  serverTime: string;
+}
+
+export interface MineActionResponseDto {
+  nodeIndex: number;
+  foundOre: InventoryItemDto;
+  isNewDiscovery: boolean;
+  xpGained: number;
+  leveledUp: boolean;
+  mountain: MountainStateDto;
+  player: PlayerDto;
+  inventory: InventoryItemDto[];
+  quests: PlayerQuestDto[];
+  dailyQuests: DailyQuestDto[];
+  serverTime: string;
+}
+
+export interface CraftActionResponseDto {
+  recipeId: string;
+  craftedItem: InventoryItemDto;
+  xpGained: number;
+  leveledUp: boolean;
+  player: PlayerDto;
+  inventory: InventoryItemDto[];
+  quests: PlayerQuestDto[];
+  dailyQuests: DailyQuestDto[];
+  serverTime: string;
+}
+
+export interface ToolUpgradeResponseDto {
+  newTier: number;
+  player: PlayerDto;
+  inventory: InventoryItemDto[];
+  quests: PlayerQuestDto[];
+  serverTime: string;
+}
+
+export interface ToggleDecorationResponseDto {
+  decorationId: string;
+  placed: boolean;
+  player: PlayerDto;
+  quests: PlayerQuestDto[];
+  serverTime: string;
+}
+
+export interface ClaimAchievementResponseDto {
+  achievementId: string;
+  rewardGold: number;
+  rewardXp: number;
+  leveledUp: boolean;
+  player: PlayerDto;
+  serverTime: string;
+}
+
+export interface ClaimDailyQuestResponseDto {
+  dailyId: string;
+  rewardGold: number;
+  rewardXp: number;
+  leveledUp: boolean;
+  player: PlayerDto;
+  dailyQuests: DailyQuestDto[];
+  quests: PlayerQuestDto[];
+  serverTime: string;
+}
+
+export type AutoFarmCropStrategy =
+  | 'QUEST_FIRST'
+  | 'MAX_PROFIT'
+  | 'MAX_XP'
+  | 'FEED_ANIMALS'
+  | 'FIXED';
+
+export interface AutoFarmModulesConfigDto {
+  farm: boolean;
+  livestock: boolean;
+  forest: boolean;
+  mountain: boolean;
+  orders: boolean;
+  craft: boolean;
+  claimRewards: boolean;
+}
+
+export interface AutoFarmConfigDto {
+  enabledModules: AutoFarmModulesConfigDto;
+  cropStrategy: AutoFarmCropStrategy;
+  fixedCropId: string;
+  autoBuySeeds: boolean;
+  minGoldReserve: number;
+  autoSellSurplus: boolean;
+  keepStockPerItem: number;
+  autoRefreshStuckOrders: boolean;
+  intervalSec: 3 | 5 | 10;
+}
+
+export type AutoFarmActionCategory =
+  | 'FARM'
+  | 'SHOP'
+  | 'LIVESTOCK'
+  | 'FOREST'
+  | 'MINE'
+  | 'CRAFT'
+  | 'ORDER'
+  | 'QUEST';
+
+export interface AutoFarmActionEntryDto {
+  category: AutoFarmActionCategory;
+  message: string;
+}
+
+export interface AutoFarmRunResponseDto {
+  actionsTaken: string[];
+  actionEntries: AutoFarmActionEntryDto[];
+  deltaGold: number;
+  deltaXp: number;
+  nextDueInSec: number | null;
+  affectedPlotIndices: number[];
+  snapshot: GameStateSnapshotDto;
+}
+
+export const DEFAULT_AUTO_FARM_CONFIG: AutoFarmConfigDto = {
+  enabledModules: {
+    farm: true,
+    livestock: true,
+    forest: true,
+    mountain: true,
+    orders: true,
+    craft: true,
+    claimRewards: true,
+  },
+  cropStrategy: 'QUEST_FIRST',
+  fixedCropId: 'wheat',
+  autoBuySeeds: true,
+  minGoldReserve: 100,
+  autoSellSurplus: true,
+  keepStockPerItem: 3,
+  autoRefreshStuckOrders: false,
+  intervalSec: 5,
+};
 
 export interface GameplayEventPayload {
   playerId: string;

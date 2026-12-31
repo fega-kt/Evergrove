@@ -1,0 +1,148 @@
+[
+  {
+    "id": "quest_016",
+    "code": "Q016",
+    "chapterId": "chapter_03",
+    "questType": "STORY",
+    "giverNpcId": "luna",
+    "title": "Khu rừng thức giấc",
+    "description": "Nhà thực vật học Luna vừa đặt chân tới bìa rừng phía Đông! Hãy trò chuyện với Luna và hái 3 mẫu thực vật rừng đầu tiên.",
+    "objectives": [
+      {
+        "type": "TALK_NPC",
+        "targetId": "luna",
+        "quantity": 1,
+        "label": "Trò chuyện cùng Luna ở bìa rừng"
+      },
+      {
+        "type": "FORAGE",
+        "quantity": 3,
+        "label": "Hái 3 nguyên liệu trong Khu rừng phía Đông"
+      }
+    ],
+    "rewards": {
+      "gold": 220,
+      "exp": 160,
+      "items": [
+        { "itemId": "seed_lavender", "quantity": 3 }
+      ],
+      "unlockFeatures": []
+    },
+    "nextQuestIds": ["quest_017"]
+  },
+  {
+    "id": "quest_017",
+    "code": "Q017",
+    "chapterId": "chapter_03",
+    "questType": "STORY",
+    "giverNpcId": "luna",
+    "title": "Cây cầu gỗ cũ",
+    "description": "Cây cầu gỗ dẫn ra Hồ rừng đã bị mục sau trận bão năm xưa. Hãy sửa Cây cầu gỗ phía Đông để mở khóa hoạt động câu cá!",
+    "objectives": [
+      {
+        "type": "REPAIR",
+        "targetId": "forest_bridge",
+        "quantity": 1,
+        "label": "Khôi phục Cây cầu gỗ phía Đông"
+      }
+    ],
+    "rewards": {
+      "gold": 300,
+      "exp": 210,
+      "items": [
+        { "itemId": "seed_lavender", "quantity": 2 }
+      ],
+      "unlockFeatures": ["fishing_lake"]
+    },
+    "nextQuestIds": ["quest_018"]
+  },
+  {
+    "id": "quest_018",
+    "code": "Q018",
+    "chapterId": "chapter_03",
+    "questType": "STORY",
+    "giverNpcId": "luna",
+    "title": "Chiều bình yên bên hồ",
+    "description": "Cây cầu gỗ đã vững chắc rồi! Hãy thả cần bên Hồ rừng và câu 3 con cá tươi cho bữa tối ấm cúng.",
+    "objectives": [
+      {
+        "type": "FISH",
+        "quantity": 3,
+        "label": "Câu 3 con cá tại Hồ rừng phía Đông"
+      }
+    ],
+    "rewards": {
+      "gold": 340,
+      "exp": 240,
+      "items": [
+        { "itemId": "seed_blueberry", "quantity": 3 }
+      ],
+      "unlockFeatures": []
+    },
+    "nextQuestIds": ["quest_019"]
+  },
+  {
+    "id": "quest_019",
+    "code": "Q019",
+    "chapterId": "chapter_03",
+    "questType": "STORY",
+    "giverNpcId": "luna",
+    "title": "Giống cây bản địa",
+    "description": "Luna muốn thử nhân giống Hoa oải hương và Việt quất rừng ngay trên mảnh đất màu mỡ của trang trại.",
+    "objectives": [
+      {
+        "type": "HARVEST",
+        "targetId": "lavender",
+        "quantity": 3,
+        "label": "Thu hoạch 3 Hoa oải hương"
+      },
+      {
+        "type": "HARVEST",
+        "targetId": "blueberry",
+        "quantity": 3,
+        "label": "Thu hoạch 3 Việt quất rừng"
+      }
+    ],
+    "rewards": {
+      "gold": 460,
+      "exp": 320,
+      "items": [
+        { "itemId": "wood", "quantity": 6 },
+        { "itemId": "stone", "quantity": 4 }
+      ],
+      "unlockFeatures": []
+    },
+    "nextQuestIds": ["quest_020"]
+  },
+  {
+    "id": "quest_020",
+    "code": "Q020",
+    "chapterId": "chapter_03",
+    "questType": "STORY",
+    "giverNpcId": "luna",
+    "title": "Bộ sưu tập của Luna",
+    "description": "Khám phá ít nhất 4 mẫu thực vật & giống cây bản địa cho Sổ tay của Luna và tặng Luna 2 món quà để khép lại Chapter 3!",
+    "objectives": [
+      {
+        "type": "DISCOVER_BOTANICAL",
+        "quantity": 4,
+        "label": "Khám phá 4 loài thực vật trong Sổ tay Luna"
+      },
+      {
+        "type": "GIFT_NPC",
+        "targetId": "luna",
+        "quantity": 2,
+        "label": "Tặng 2 món quà cho Luna"
+      }
+    ],
+    "rewards": {
+      "gold": 680,
+      "exp": 450,
+      "items": [
+        { "itemId": "seed_blueberry", "quantity": 4 }
+      ],
+      "unlockFeatures": ["chapter_04_mountain"]
+    },
+    "nextQuestIds": ["quest_021"]
+  }
+]

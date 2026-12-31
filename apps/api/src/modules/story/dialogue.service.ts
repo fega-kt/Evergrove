@@ -70,10 +70,15 @@ export class DialogueService {
 
     // 2. Milestone worldState dialogue
     if (!chosen && player?.worldState) {
-      if (npcId === 'henry' && player.worldState.houseRepaired) {
+      if (player.worldState.festivalHeld) {
+        chosen = npcDialogues.find((d) => d.context === 'festival_held');
+      }
+      if (!chosen && npcId === 'henry' && player.worldState.houseRepaired) {
         chosen = npcDialogues.find((d) => d.context === 'house_repaired');
-      } else if (npcId === 'mia' && player.worldState.marketRestored) {
+      } else if (!chosen && npcId === 'mia' && player.worldState.marketRestored) {
         chosen = npcDialogues.find((d) => d.context === 'market_restored');
+      } else if (!chosen && npcId === 'luna' && player.worldState.bridgeRepaired) {
+        chosen = npcDialogues.find((d) => d.context === 'bridge_repaired');
       }
     }
 

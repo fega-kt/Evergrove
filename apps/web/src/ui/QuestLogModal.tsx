@@ -35,7 +35,7 @@ export function QuestLogModal() {
           <div>
             <h2 className="text-lg font-bold text-amber-200">Nhật ký nhiệm vụ Happy Valley</h2>
             <p className="text-xs text-stone-400">
-              Chapter 1 &amp; Chapter 2 ({claimedCount}/{totalCount} nhiệm vụ hoàn thành)
+              Chapter 1 – Chapter 5 ({claimedCount}/{totalCount} nhiệm vụ hoàn thành)
             </p>
           </div>
           <button
@@ -79,7 +79,7 @@ export function QuestLogModal() {
           {visible.length === 0 ? (
             <div className="rounded-2xl border border-stone-800 bg-stone-950/50 py-10 text-center text-xs text-stone-400">
               {tab === 'ACTIVE'
-                ? 'Không còn nhiệm vụ đang mở. Bạn đã hoàn tất Chapter 1!'
+                ? 'Chúc mừng! Bạn đã hoàn tất toàn bộ 5 Chapter cốt truyện Happy Valley!'
                 : 'Chưa có nhiệm vụ nào được nhận thưởng.'}
             </div>
           ) : (
