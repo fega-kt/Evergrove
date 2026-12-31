@@ -14,8 +14,13 @@ export class BootScene extends Phaser.Scene {
     this.load.image('player-farmer', '/assets/sprites/player-farmer.png');
     this.load.image('npc-henry', '/assets/sprites/npc-henry.png');
     this.load.image('npc-mia', '/assets/sprites/npc-mia.png');
+    this.load.image('npc-jack', '/assets/sprites/npc-jack.png');
     this.load.image('house-damaged', '/assets/sprites/house-damaged.png');
     this.load.image('house-repaired', '/assets/sprites/house-repaired.png');
+    this.load.image('barn-coop', '/assets/sprites/barn-coop.png');
+    this.load.image('market-stall', '/assets/sprites/market-stall.png');
+    this.load.image('animal-chicken', '/assets/sprites/animal-chicken.png');
+    this.load.image('animal-cow', '/assets/sprites/animal-cow.png');
     this.load.image('tree-oak', '/assets/sprites/tree-oak.png');
     this.load.image('village-gate', '/assets/sprites/village-gate.png');
   }

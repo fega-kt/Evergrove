@@ -10,19 +10,32 @@
       { "itemId": "stone", "quantity": 3 }
     ],
     "unlocksFeature": "basic_decoration",
-    "description": "Khôi phục mái ngói và hiên gỗ cho căn nhà cũ của gia đình."
+    "description": "Khôi phục mái ngói đỏ và hiên gỗ ấm cúng cho căn nhà cũ của gia đình."
+  },
+  {
+    "id": "livestock_barn",
+    "name": "Chuồng trại chăn nuôi",
+    "worldFlagKey": "barnBuilt",
+    "requiredLevel": 2,
+    "costGold": 120,
+    "costItems": [
+      { "itemId": "wood", "quantity": 4 },
+      { "itemId": "stone", "quantity": 2 }
+    ],
+    "unlocksFeature": "livestock_system",
+    "description": "Dựng chuồng trại phía Nam để bắt đầu nuôi gà lấy trứng và bò lấy sữa."
   },
   {
     "id": "village_market_stall",
     "name": "Quầy chợ của Mia",
     "worldFlagKey": "marketRestored",
-    "requiredLevel": 5,
-    "costGold": 250,
+    "requiredLevel": 3,
+    "costGold": 200,
     "costItems": [
-      { "itemId": "wood", "quantity": 10 },
-      { "itemId": "stone", "quantity": 6 }
+      { "itemId": "wood", "quantity": 6 },
+      { "itemId": "stone", "quantity": 4 }
     ],
     "unlocksFeature": "order_system",
-    "description": "Sửa lại quầy hàng đầu tiên để khu chợ làng Happy Valley mở cửa trở lại."
+    "description": "Khôi phục quầy chợ sọc đỏ bên lối vào làng để đón cư dân quay lại."
   }
 ]

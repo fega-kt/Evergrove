@@ -1,0 +1,141 @@
+[
+  {
+    "id": "quest_011",
+    "code": "Q011",
+    "chapterId": "chapter_02",
+    "questType": "STORY",
+    "giverNpcId": "henry",
+    "title": "Chuồng trại đầu tiên",
+    "description": "Khu chợ đang dần sống lại! Bác Henry gợi ý dựng Chuồng trại chăn nuôi ở bãi cỏ phía Nam để nuôi gà và bò sữa.",
+    "objectives": [
+      {
+        "type": "REPAIR",
+        "targetId": "livestock_barn",
+        "quantity": 1,
+        "label": "Dựng Chuồng trại chăn nuôi"
+      }
+    ],
+    "rewards": {
+      "gold": 140,
+      "exp": 90,
+      "items": [
+        { "itemId": "wheat", "quantity": 4 }
+      ],
+      "unlockFeatures": ["livestock_system"]
+    },
+    "nextQuestIds": ["quest_012"]
+  },
+  {
+    "id": "quest_012",
+    "code": "Q012",
+    "chapterId": "chapter_02",
+    "questType": "STORY",
+    "giverNpcId": "henry",
+    "title": "Những quả trứng đầu tiên",
+    "description": "Mua Gà mái trong Chuồng trại, cho ăn Lúa mì và thu hoạch những quả trứng gà tươi đầu tiên!",
+    "objectives": [
+      {
+        "type": "COLLECT_ANIMAL",
+        "targetId": "egg",
+        "quantity": 2,
+        "label": "Thu hoạch 2 Trứng gà tươi"
+      }
+    ],
+    "rewards": {
+      "gold": 150,
+      "exp": 110,
+      "items": [
+        { "itemId": "seed_carrot", "quantity": 4 }
+      ],
+      "unlockFeatures": []
+    },
+    "nextQuestIds": ["quest_013"]
+  },
+  {
+    "id": "quest_013",
+    "code": "Q013",
+    "chapterId": "chapter_02",
+    "questType": "STORY",
+    "giverNpcId": "mia",
+    "title": "Đơn hàng đầu tiên của Mia",
+    "description": "Mở Bảng đơn hàng và hoàn thành 2 đơn hàng cho cư dân — nghe tin chợ mở lại, thợ rèn Jack sẽ quay về thung lũng!",
+    "objectives": [
+      {
+        "type": "DELIVER_ORDER",
+        "quantity": 2,
+        "label": "Giao 2 đơn hàng tại Bảng đơn Mia"
+      }
+    ],
+    "rewards": {
+      "gold": 200,
+      "exp": 130,
+      "items": [
+        { "itemId": "carrot", "quantity": 3 }
+      ],
+      "unlockFeatures": ["resident_jack_return"]
+    },
+    "nextQuestIds": ["quest_014"]
+  },
+  {
+    "id": "quest_014",
+    "code": "Q014",
+    "chapterId": "chapter_02",
+    "questType": "STORY",
+    "giverNpcId": "jack",
+    "title": "Người bạn cũ trở về",
+    "description": "Thợ rèn Jack đã trở về Happy Valley! Hãy trò chuyện cùng Jack và thử vắt những bình sữa bò tươi đầu tiên.",
+    "objectives": [
+      {
+        "type": "TALK_NPC",
+        "targetId": "jack",
+        "quantity": 1,
+        "label": "Trò chuyện cùng Thợ rèn Jack"
+      },
+      {
+        "type": "COLLECT_ANIMAL",
+        "targetId": "milk",
+        "quantity": 2,
+        "label": "Thu hoạch 2 Sữa bò tươi"
+      }
+    ],
+    "rewards": {
+      "gold": 260,
+      "exp": 160,
+      "items": [
+        { "itemId": "seed_strawberry", "quantity": 4 }
+      ],
+      "unlockFeatures": []
+    },
+    "nextQuestIds": ["quest_015"]
+  },
+  {
+    "id": "quest_015",
+    "code": "Q015",
+    "chapterId": "chapter_02",
+    "questType": "STORY",
+    "giverNpcId": "mia",
+    "title": "Khu chợ nhộn nhịp",
+    "description": "Giao thêm 3 đơn hàng cho thung lũng và tặng quà gắn kết cư dân để hoàn tất Chapter 2 — sẵn sàng khám phá Khu rừng bí ẩn!",
+    "objectives": [
+      {
+        "type": "DELIVER_ORDER",
+        "quantity": 3,
+        "label": "Giao 3 đơn hàng tại Bảng đơn Mia"
+      },
+      {
+        "type": "GIFT_NPC",
+        "quantity": 2,
+        "label": "Tặng 2 món quà cho cư dân (Henry / Mia / Jack)"
+      }
+    ],
+    "rewards": {
+      "gold": 450,
+      "exp": 260,
+      "items": [
+        { "itemId": "seed_strawberry", "quantity": 5 }
+      ],
+      "unlockFeatures": ["chapter_03_forest"]
+    },
+    "nextQuestIds": []
+  }
+]

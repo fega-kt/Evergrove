@@ -1,13 +1,16 @@
 import itemsRaw from './data/items.json';
 import cropsRaw from './data/crops.json';
+import animalsRaw from './data/animals.json';
 import buildingsRaw from './data/buildings.json';
 import levelsRaw from './data/levels.json';
 import charactersRaw from './data/story/characters/characters.json';
 import chaptersRaw from './data/story/chapters/chapters.json';
 import chapter01QuestsRaw from './data/story/quests/chapter_01.json';
+import chapter02QuestsRaw from './data/story/quests/chapter_02.json';
 import dialoguesRaw from './data/story/dialogues/dialogues.json';
 import {
   GameDataBundleSchema,
+  type AnimalDef,
   type BuildingDef,
   type ChapterDef,
   type CharacterDef,
@@ -40,11 +43,34 @@ export function validateGameData(raw: unknown): GameDataBundle {
     }
   }
 
+  for (const animal of parsed.animals) {
+    if (!itemIds.has(animal.feedItemId)) {
+      throw new Error(
+        `Animal "${animal.id}" references missing feedItemId "${animal.feedItemId}"`,
+      );
+    }
+    if (!itemIds.has(animal.produceItemId)) {
+      throw new Error(
+        `Animal "${animal.id}" references missing produceItemId "${animal.produceItemId}"`,
+      );
+    }
+  }
+
   for (const building of parsed.buildings) {
     for (const cost of building.costItems) {
       if (!itemIds.has(cost.itemId)) {
         throw new Error(
           `Building "${building.id}" references missing cost itemId "${cost.itemId}"`,
+        );
+      }
+    }
+  }
+
+  for (const character of parsed.characters) {
+    for (const fav of character.favoriteItemIds) {
+      if (!itemIds.has(fav)) {
+        throw new Error(
+          `Character "${character.id}" references missing favoriteItemId "${fav}"`,
         );
       }
     }
@@ -92,11 +118,12 @@ export function validateGameData(raw: unknown): GameDataBundle {
 export const GAME_DATA: GameDataBundle = validateGameData({
   items: itemsRaw,
   crops: cropsRaw,
+  animals: animalsRaw,
   buildings: buildingsRaw,
   levels: levelsRaw,
   characters: charactersRaw,
   chapters: chaptersRaw,
-  quests: [...chapter01QuestsRaw],
+  quests: [...chapter01QuestsRaw, ...chapter02QuestsRaw],
   dialogues: dialoguesRaw,
 });
 
@@ -105,6 +132,9 @@ export const ITEMS_BY_ID: ReadonlyMap<string, ItemDef> = new Map(
 );
 export const CROPS_BY_ID: ReadonlyMap<string, CropDef> = new Map(
   GAME_DATA.crops.map((crop) => [crop.id, crop]),
+);
+export const ANIMALS_BY_ID: ReadonlyMap<string, AnimalDef> = new Map(
+  GAME_DATA.animals.map((animal) => [animal.id, animal]),
 );
 export const BUILDINGS_BY_ID: ReadonlyMap<string, BuildingDef> = new Map(
   GAME_DATA.buildings.map((building) => [building.id, building]),

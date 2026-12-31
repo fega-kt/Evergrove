@@ -138,5 +138,25 @@
     "unlockLevel": 1,
     "description": "Đá thô thu nhặt quanh trang trại, dùng gia cố nền nhà.",
     "colorHex": "#7f8c8d"
+  },
+  {
+    "id": "egg",
+    "name": "Trứng gà tươi",
+    "category": "ANIMAL_PRODUCT",
+    "buyPrice": null,
+    "sellPrice": 45,
+    "unlockLevel": 2,
+    "description": "Trứng gà mới nhặt từ chuồng trại, nguyên liệu đắt khách ở chợ làng.",
+    "colorHex": "#f7e3af"
+  },
+  {
+    "id": "milk",
+    "name": "Sữa bò tươi",
+    "category": "ANIMAL_PRODUCT",
+    "buyPrice": null,
+    "sellPrice": 75,
+    "unlockLevel": 3,
+    "description": "Bình sữa tươi ngọt thơm từ đàn bò Happy Valley, món khoái khẩu của Jack.",
+    "colorHex": "#f8fafc"
   }
 ]

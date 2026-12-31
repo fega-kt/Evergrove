@@ -4,19 +4,33 @@
     "order": 1,
     "title": "Trang trại mới",
     "recommendedLevelRange": [1, 5],
-    "summary": "Người chơi tiếp quản trang trại cũ, gặp bác Henry và học cách dọn đất, gieo hạt, thu hoạch, bán nông sản và sửa lại căn nhà.",
+    "summary": "Người chơi tiếp quản trang trại cũ, gặp bác Henry và Mia để học cách dọn đất, trồng trọt, bán nông sản, sửa lại căn nhà và đánh thức thung lũng.",
     "status": "COMPLETE",
-    "mainQuestIds": ["quest_001", "quest_002", "quest_003", "quest_004"],
-    "milestoneDescription": "Sửa căn nhà; hoàn thành vụ lúa mì đầu tiên; mở khóa khu ruộng đầu."
+    "mainQuestIds": [
+      "quest_001",
+      "quest_002",
+      "quest_003",
+      "quest_004",
+      "quest_007",
+      "quest_009",
+      "quest_010"
+    ],
+    "milestoneDescription": "Sửa căn nhà; hoàn thành vụ mùa đầu tiên; khôi phục quầy chợ mở lối sang Chapter 2."
   },
   {
     "id": "chapter_02",
     "order": 2,
     "title": "Ngôi làng thức tỉnh",
-    "recommendedLevelRange": [6, 10],
-    "summary": "Gặp Mia mở lại cửa hàng và khu chợ, đón những cư dân cũ quay trở về Happy Valley.",
-    "status": "SKELETON",
-    "mainQuestIds": [],
-    "milestoneDescription": "Khôi phục quầy chợ; giao các đơn hàng đầu tiên; giúp một cư dân quay lại."
+    "recommendedLevelRange": [3, 10],
+    "summary": "Dựng chuồng trại chăn nuôi gà & bò, chạy bảng đơn hàng của Mia, gắn kết tình bạn cư dân và đón thợ rèn Jack quay trở về Happy Valley.",
+    "status": "COMPLETE",
+    "mainQuestIds": [
+      "quest_011",
+      "quest_012",
+      "quest_013",
+      "quest_014",
+      "quest_015"
+    ],
+    "milestoneDescription": "Dựng chuồng trại; thu hoạch trứng & sữa; giao đơn hàng đầu tiên; đón thợ rèn Jack trở về."
   }
 ]

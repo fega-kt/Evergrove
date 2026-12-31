@@ -1,6 +1,13 @@
 import Phaser from 'phaser';
-import { computeCropProgress, PlotState, type FarmPlotDto } from '@happy-valley/shared';
-import { CROPS_BY_ID } from '@happy-valley/game-data';
+import {
+  AnimalState,
+  computeCropProgress,
+  PlotState,
+  QuestStatus,
+  type FarmPlotDto,
+  type PlayerAnimalDto,
+} from '@happy-valley/shared';
+import { CROPS_BY_ID, QUESTS_BY_ID } from '@happy-valley/game-data';
 import { gameEventBus } from '../eventBus';
 import { gridToIso, isoDepth, ISO_HALF_H, ISO_HALF_W } from '../iso';
 import { useGameStore } from '../../store/useGameStore';
@@ -18,13 +25,43 @@ interface PlotVisual {
   progressFill: Phaser.GameObjects.Rectangle;
 }
 
+interface AnimalVisual {
+  slotIndex: number;
+  container: Phaser.GameObjects.Container;
+  shadow: Phaser.GameObjects.Image;
+  sprite: Phaser.GameObjects.Image;
+  readySparkle: Phaser.GameObjects.Image;
+  progressBg: Phaser.GameObjects.Rectangle;
+  progressFill: Phaser.GameObjects.Rectangle;
+}
+
 const PLOT_START_COL = 5;
 const PLOT_START_ROW = 6;
 
+const ANIMAL_PASTURE_SLOTS = [
+  { col: 4.9, row: 9.7 },
+  { col: 6.1, row: 9.9 },
+  { col: 5.0, row: 10.9 },
+  { col: 6.3, row: 11.0 },
+];
+
 export class FarmScene extends Phaser.Scene {
   private plotVisuals = new Map<number, PlotVisual>();
+  private animalVisuals = new Map<number, AnimalVisual>();
   private houseSprite!: Phaser.GameObjects.Image;
   private houseLabel!: Phaser.GameObjects.Text;
+  private barnSprite!: Phaser.GameObjects.Image;
+  private barnShadow!: Phaser.GameObjects.Image;
+  private barnLabel!: Phaser.GameObjects.Text;
+  private marketStallSprite!: Phaser.GameObjects.Image;
+  private marketStallShadow!: Phaser.GameObjects.Image;
+  private gateLabel!: Phaser.GameObjects.Text;
+  private jackGroup!: {
+    sprite: Phaser.GameObjects.Image;
+    shadow: Phaser.GameObjects.Image;
+    label: Phaser.GameObjects.Text;
+  };
+  private npcBadges = new Map<string, Phaser.GameObjects.Text>();
   private playerSprite!: Phaser.GameObjects.Image;
   private playerShadow!: Phaser.GameObjects.Image;
   private playerCol = 4.35;
@@ -49,13 +86,20 @@ export class FarmScene extends Phaser.Scene {
     this.buildSkyBackdrop();
     this.buildIsometricMeadow();
     this.buildFarmhouse();
+    this.buildBarnAndPasture();
+    this.buildMarketStall();
     this.buildFarmPlots();
     this.buildNpcsAndPlayer();
     this.buildTreesAndGate();
     this.spawnAmbientPollen();
     this.setupCameraControls();
 
-    // Sync visuals with Zustand Single Source of Truth
+    const initState = useGameStore.getState();
+    this.inputLocked =
+      initState.authStatus !== 'authenticated' ||
+      initState.activeModal !== null ||
+      initState.activeDialogue !== null;
+
     this.syncFromStore();
     this.unsubscribeStore = useGameStore.subscribe(() => {
       this.syncFromStore();
@@ -65,11 +109,13 @@ export class FarmScene extends Phaser.Scene {
       this.inputLocked = locked;
     });
 
-    // Tick once per second to animate crop growth progress bars & stages
     this.time.addEvent({
       delay: 1000,
       loop: true,
-      callback: () => this.refreshGrowingPlots(),
+      callback: () => {
+        this.refreshGrowingPlots();
+        this.refreshProducingAnimals();
+      },
     });
 
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
@@ -82,13 +128,12 @@ export class FarmScene extends Phaser.Scene {
   }
 
   private buildSkyBackdrop(): void {
-    // Soft warm valley meadow halo behind the isometric island
     const center = gridToIso(6.5, 6.5);
     const halo = this.add.graphics().setDepth(-100);
     halo.fillStyle(0xc9e8c5, 0.45);
-    halo.fillEllipse(center.x, center.y + 30, 2100, 1100);
+    halo.fillEllipse(center.x, center.y + 30, 2150, 1140);
     halo.fillStyle(0x95c77e, 0.35);
-    halo.fillEllipse(center.x, center.y + 50, 1780, 920);
+    halo.fillEllipse(center.x, center.y + 50, 1820, 960);
   }
 
   private buildIsometricMeadow(): void {
@@ -100,7 +145,7 @@ export class FarmScene extends Phaser.Scene {
 
         const isMainPath =
           (row === 5 && col >= 4 && col <= 12) ||
-          (col === 4 && row >= 4 && row <= 9);
+          (col === 4 && row >= 4 && row <= 10);
 
         let key = (col + row) % 2 === 0 ? 'iso-grass-a' : 'iso-grass-b';
         if (isMainPath) {
@@ -114,7 +159,6 @@ export class FarmScene extends Phaser.Scene {
           .setOrigin(0.5, 0.39)
           .setDepth(isoDepth(col, row, 0));
 
-        // Allow strolling onto empty grass/path tiles
         if (isMainPath || col < PLOT_START_COL || row < PLOT_START_ROW) {
           const diamond = new Phaser.Geom.Polygon([
             ISO_HALF_W, 0,
@@ -133,10 +177,9 @@ export class FarmScene extends Phaser.Scene {
       }
     }
 
-    // Center camera nicely on the heart of the farm
-    const focus = gridToIso(6.1, 5.5);
-    this.cameras.main.centerOn(focus.x, focus.y - 10);
-    this.cameras.main.setZoom(0.9);
+    const focus = gridToIso(6.0, 5.9);
+    this.cameras.main.centerOn(focus.x, focus.y);
+    this.cameras.main.setZoom(0.86);
   }
 
   private buildFarmhouse(): void {
@@ -154,10 +197,20 @@ export class FarmScene extends Phaser.Scene {
       .image(pos.x, pos.y + 46, 'house-damaged')
       .setOrigin(0.5, 0.8)
       .setScale(0.74)
-      .setDepth(isoDepth(col + 0.8, row + 0.8, 200));
+      .setDepth(isoDepth(col + 0.8, row + 0.8, 200))
+      .setInteractive({ useHandCursor: true });
+
+    this.houseSprite.on('pointerover', () => {
+      if (!this.inputLocked) this.houseSprite.setTint(0xfffbeb);
+    });
+    this.houseSprite.on('pointerout', () => this.houseSprite.clearTint());
+    this.houseSprite.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
+      if (this.inputLocked || pointer.rightButtonDown()) return;
+      useGameStore.getState().openModal('BUILDINGS');
+    });
 
     this.houseLabel = this.add
-      .text(pos.x, pos.y - 224, 'Căn nhà cũ (Chưa sửa)', {
+      .text(pos.x, pos.y - 224, 'Căn nhà cũ · Bấm để sửa', {
         fontFamily: 'system-ui, sans-serif',
         fontSize: '12px',
         fontStyle: 'bold',
@@ -168,12 +221,11 @@ export class FarmScene extends Phaser.Scene {
       .setOrigin(0.5)
       .setDepth(1000);
 
-    // Gentle chimney smoke when repaired (aligned directly with brick chimney mouth)
     this.chimneyTimer = this.time.addEvent({
       delay: 750,
       loop: true,
       callback: () => {
-        if (!useGameStore.getState().worldState.houseRepaired) return;
+        if (!useGameStore.getState().player?.worldState.houseRepaired) return;
         const puff = this.add
           .image(pos.x + 44, pos.y - 202, 'fx-puff')
           .setScale(0.32)
@@ -190,6 +242,169 @@ export class FarmScene extends Phaser.Scene {
           onComplete: () => puff.destroy(),
         });
       },
+    });
+  }
+
+  private buildBarnAndPasture(): void {
+    const col = 3.1;
+    const row = 9.5;
+    const pos = gridToIso(col, row);
+
+    this.barnShadow = this.add
+      .image(pos.x + 4, pos.y + 34, 'soft-shadow')
+      .setScale(2.1, 1.5)
+      .setAlpha(0.72)
+      .setDepth(isoDepth(col, row, 140))
+      .setVisible(false);
+
+    this.barnSprite = this.add
+      .image(pos.x, pos.y + 40, 'barn-coop')
+      .setOrigin(0.5, 0.8)
+      .setScale(0.68)
+      .setDepth(isoDepth(col + 0.6, row + 0.6, 200))
+      .setVisible(false)
+      .setInteractive({ useHandCursor: true });
+
+    this.barnSprite.on('pointerover', () => {
+      if (!this.inputLocked) this.barnSprite.setTint(0xfffbeb);
+    });
+    this.barnSprite.on('pointerout', () => this.barnSprite.clearTint());
+    this.barnSprite.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
+      if (this.inputLocked || pointer.rightButtonDown()) return;
+      useGameStore.getState().openModal('LIVESTOCK');
+    });
+
+    this.barnLabel = this.add
+      .text(pos.x, pos.y - 165, 'Bãi cỏ chăn nuôi · Dựng chuồng', {
+        fontFamily: 'system-ui, sans-serif',
+        fontSize: '11px',
+        fontStyle: 'bold',
+        color: '#fef3c7',
+        backgroundColor: '#292524cc',
+        padding: { x: 8, y: 4 },
+      })
+      .setOrigin(0.5)
+      .setDepth(970)
+      .setInteractive({ useHandCursor: true });
+
+    this.barnLabel.on('pointerdown', () => {
+      if (this.inputLocked) return;
+      const built = Boolean(useGameStore.getState().player?.worldState.barnBuilt);
+      useGameStore.getState().openModal(built ? 'LIVESTOCK' : 'BUILDINGS');
+    });
+
+    // Pre-create 4 pasture slots for live 2.5D Chickens & Cows
+    ANIMAL_PASTURE_SLOTS.forEach((slot, slotIndex) => {
+      const aPos = gridToIso(slot.col, slot.row);
+      const shadow = this.add
+        .image(aPos.x, aPos.y + 6, 'soft-shadow')
+        .setScale(0.45, 0.34)
+        .setDepth(isoDepth(slot.col, slot.row, 185))
+        .setVisible(false);
+
+      const container = this.add
+        .container(aPos.x, aPos.y)
+        .setDepth(isoDepth(slot.col, slot.row, 200, 2))
+        .setVisible(false);
+
+      const sprite = this.add
+        .image(0, 4, 'animal-chicken')
+        .setOrigin(0.5, 0.9)
+        .setScale(0.42);
+
+      this.tweens.add({
+        targets: sprite,
+        y: 0,
+        duration: 1100 + slotIndex * 220,
+        yoyo: true,
+        repeat: -1,
+        ease: 'Sine.easeInOut',
+      });
+
+      const readySparkle = this.add
+        .image(0, -56, 'fx-sparkle')
+        .setScale(0.95)
+        .setVisible(false);
+      this.tweens.add({
+        targets: readySparkle,
+        y: -64,
+        scale: { from: 0.78, to: 1.08 },
+        duration: 850,
+        yoyo: true,
+        repeat: -1,
+        ease: 'Sine.easeInOut',
+      });
+
+      const progressBg = this.add
+        .rectangle(0, 14, 42, 5, 0x1c1917, 0.85)
+        .setVisible(false);
+      const progressFill = this.add
+        .rectangle(-20, 14, 0, 3, 0x38bdf8, 1)
+        .setOrigin(0, 0.5)
+        .setVisible(false);
+
+      container.add([sprite, readySparkle, progressBg, progressFill]);
+      container.setSize(68, 68);
+      container.setInteractive({ useHandCursor: true });
+
+      container.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
+        if (this.inputLocked || pointer.rightButtonDown()) return;
+        const store = useGameStore.getState();
+        const animal = store.animals.find((a) => a.slotIndex === slotIndex);
+        if (!animal) return;
+
+        if (
+          animal.state === AnimalState.PRODUCING &&
+          animal.readyAt &&
+          Date.parse(animal.readyAt) <= Date.now() + store.serverTimeOffsetMs
+        ) {
+          void store.collectAnimal(slotIndex).then((ok) => {
+            if (ok) this.playPlotActionBurst(aPos.x, aPos.y - 24, 'HARVEST');
+          });
+        } else {
+          store.openModal('LIVESTOCK');
+        }
+      });
+
+      this.animalVisuals.set(slotIndex, {
+        slotIndex,
+        container,
+        shadow,
+        sprite,
+        readySparkle,
+        progressBg,
+        progressFill,
+      });
+    });
+  }
+
+  private buildMarketStall(): void {
+    const col = 9.4;
+    const row = 3.5;
+    const pos = gridToIso(col, row);
+
+    this.marketStallShadow = this.add
+      .image(pos.x, pos.y + 28, 'soft-shadow')
+      .setScale(1.7, 1.2)
+      .setAlpha(0.72)
+      .setDepth(isoDepth(col, row, 140))
+      .setVisible(false);
+
+    this.marketStallSprite = this.add
+      .image(pos.x, pos.y + 34, 'market-stall')
+      .setOrigin(0.5, 0.8)
+      .setScale(0.68)
+      .setDepth(isoDepth(col + 0.4, row + 0.4, 200))
+      .setVisible(false)
+      .setInteractive({ useHandCursor: true });
+
+    this.marketStallSprite.on('pointerover', () => {
+      if (!this.inputLocked) this.marketStallSprite.setTint(0xfffbeb);
+    });
+    this.marketStallSprite.on('pointerout', () => this.marketStallSprite.clearTint());
+    this.marketStallSprite.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
+      if (this.inputLocked || pointer.rightButtonDown()) return;
+      useGameStore.getState().openModal('ORDERS');
     });
   }
 
@@ -222,7 +437,6 @@ export class FarmScene extends Phaser.Scene {
         .setOrigin(0.5, 0.72)
         .setVisible(false);
 
-      // Gentle breeze sway on crops
       this.tweens.add({
         targets: cropSprite,
         angle: { from: -2.2, to: 2.2 },
@@ -287,20 +501,15 @@ export class FarmScene extends Phaser.Scene {
         store.selectPlot(plot.plotIndex);
         gameEventBus.emit('plot:selected', { plotIndex: plot.plotIndex });
 
-        // Walk farmer right next to the clicked plot before performing tool action
         this.walkPlayerTo(col - 0.55, row + 0.35, () => {
           const latest = useGameStore.getState();
-          if (latest.selectedTool !== 'INSPECT') {
-            const beforeState = latest.plots.find((p) => p.plotIndex === plot.plotIndex)?.state;
-            latest.applyPreviewToolOnPlot(plot.plotIndex);
-            const afterState = useGameStore
-              .getState()
-              .plots.find((p) => p.plotIndex === plot.plotIndex)?.state;
-
-            if (beforeState !== afterState) {
-              this.playPlotActionBurst(pos.x, pos.y - 12, latest.selectedTool);
+          if (latest.selectedTool === 'INSPECT') return;
+          const toolUsed = latest.selectedTool;
+          void latest.performPlotAction(plot.plotIndex, toolUsed).then((ok) => {
+            if (ok) {
+              this.playPlotActionBurst(pos.x, pos.y - 12, toolUsed);
             }
-          }
+          });
         });
       });
 
@@ -323,28 +532,29 @@ export class FarmScene extends Phaser.Scene {
     const createNpc = (
       npcId: string,
       texture: string,
-      label: string,
+      labelText: string,
       col: number,
       row: number,
-      hasQuestBadge: boolean,
+      initiallyVisible = true,
     ) => {
       const pos = gridToIso(col, row);
 
-      this.add
+      const shadow = this.add
         .image(pos.x, pos.y + 4, 'soft-shadow')
         .setScale(0.55, 0.42)
-        .setDepth(isoDepth(col, row, 185));
+        .setDepth(isoDepth(col, row, 185))
+        .setVisible(initiallyVisible);
 
-      const npc = this.add
+      const sprite = this.add
         .image(pos.x, pos.y + 8, texture)
         .setOrigin(0.5, 0.92)
         .setScale(0.46)
         .setDepth(isoDepth(col, row, 200))
+        .setVisible(initiallyVisible)
         .setInteractive({ useHandCursor: true });
 
-      // Gentle cozy breathing scale animation
       this.tweens.add({
-        targets: npc,
+        targets: sprite,
         scaleY: 0.476,
         scaleX: 0.454,
         duration: 1350,
@@ -353,8 +563,8 @@ export class FarmScene extends Phaser.Scene {
         ease: 'Sine.easeInOut',
       });
 
-      this.add
-        .text(pos.x, pos.y - 104, label, {
+      const label = this.add
+        .text(pos.x, pos.y - 104, labelText, {
           fontFamily: 'system-ui, sans-serif',
           fontSize: '12px',
           fontStyle: 'bold',
@@ -363,44 +573,48 @@ export class FarmScene extends Phaser.Scene {
           padding: { x: 8, y: 3 },
         })
         .setOrigin(0.5)
-        .setDepth(950);
+        .setDepth(950)
+        .setVisible(initiallyVisible);
 
-      if (hasQuestBadge) {
-        const badge = this.add
-          .text(pos.x, pos.y - 130, '!', {
-            fontFamily: 'system-ui, sans-serif',
-            fontSize: '14px',
-            fontStyle: 'bold',
-            color: '#422006',
-            backgroundColor: '#facc15',
-            padding: { x: 7, y: 2 },
-          })
-          .setOrigin(0.5)
-          .setDepth(960);
+      const badge = this.add
+        .text(pos.x, pos.y - 130, '!', {
+          fontFamily: 'system-ui, sans-serif',
+          fontSize: '14px',
+          fontStyle: 'bold',
+          color: '#422006',
+          backgroundColor: '#facc15',
+          padding: { x: 7, y: 2 },
+        })
+        .setOrigin(0.5)
+        .setDepth(960)
+        .setVisible(false);
 
-        this.tweens.add({
-          targets: badge,
-          y: pos.y - 137,
-          duration: 750,
-          yoyo: true,
-          repeat: -1,
-          ease: 'Sine.easeInOut',
-        });
-      }
-
-      npc.on('pointerover', () => {
-        if (!this.inputLocked) npc.setTint(0xfffbeb);
+      this.tweens.add({
+        targets: badge,
+        y: pos.y - 137,
+        duration: 750,
+        yoyo: true,
+        repeat: -1,
+        ease: 'Sine.easeInOut',
       });
-      npc.on('pointerout', () => npc.clearTint());
-      npc.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
+      this.npcBadges.set(npcId, badge);
+
+      sprite.on('pointerover', () => {
+        if (!this.inputLocked) sprite.setTint(0xfffbeb);
+      });
+      sprite.on('pointerout', () => sprite.clearTint());
+      sprite.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
         if (this.inputLocked || pointer.rightButtonDown()) return;
-        useGameStore.getState().openDialogue(npcId);
+        void useGameStore.getState().talkToNpc(npcId);
         gameEventBus.emit('npc:clicked', { npcId });
       });
+
+      return { sprite, shadow, label };
     };
 
     createNpc('henry', 'npc-henry', 'Bác Henry', 4.3, 5.15, true);
-    createNpc('mia', 'npc-mia', 'Mia', 9.65, 5.15, false);
+    createNpc('mia', 'npc-mia', 'Mia', 9.7, 5.15, true);
+    this.jackGroup = createNpc('jack', 'npc-jack', 'Thợ rèn Jack', 8.35, 4.7, false);
 
     // Playable 2.5D farmer character
     const pPos = gridToIso(this.playerCol, this.playerRow);
@@ -429,11 +643,11 @@ export class FarmScene extends Phaser.Scene {
     const trees = [
       { col: 0.9, row: 1.5, scale: 0.62 },
       { col: 6.4, row: 1.2, scale: 0.56 },
-      { col: 10.6, row: 1.8, scale: 0.6 },
-      { col: 1.1, row: 7.4, scale: 0.58 },
-      { col: 2.2, row: 10.6, scale: 0.64 },
-      { col: 10.8, row: 9.8, scale: 0.6 },
-      { col: 7.6, row: 11.1, scale: 0.52 },
+      { col: 11.2, row: 1.6, scale: 0.6 },
+      { col: 1.0, row: 7.1, scale: 0.56 },
+      { col: 1.2, row: 11.2, scale: 0.6 },
+      { col: 10.9, row: 9.8, scale: 0.6 },
+      { col: 8.6, row: 11.2, scale: 0.52 },
     ];
 
     for (let i = 0; i < trees.length; i++) {
@@ -460,7 +674,6 @@ export class FarmScene extends Phaser.Scene {
       });
     }
 
-    // Rustic locked wooden gate leading east to Happy Valley Village (Chapter 2)
     const gateCol = 11.3;
     const gateRow = 5.0;
     const gatePos = gridToIso(gateCol, gateRow);
@@ -476,7 +689,7 @@ export class FarmScene extends Phaser.Scene {
       .setScale(0.68)
       .setDepth(isoDepth(gateCol, gateRow, 200));
 
-    this.add
+    this.gateLabel = this.add
       .text(gatePos.x + 12, gatePos.y - 154, 'Lối vào Làng\n(Mở ở Chapter 2)', {
         fontFamily: 'system-ui, sans-serif',
         fontSize: '11px',
@@ -492,7 +705,7 @@ export class FarmScene extends Phaser.Scene {
 
   private walkPlayerTo(targetCol: number, targetRow: number, onArrive?: () => void): void {
     const clampedCol = Phaser.Math.Clamp(targetCol, 1.5, 10.6);
-    const clampedRow = Phaser.Math.Clamp(targetRow, 2.2, 10.5);
+    const clampedRow = Phaser.Math.Clamp(targetRow, 2.2, 10.8);
     const startPos = gridToIso(this.playerCol, this.playerRow);
     const endPos = gridToIso(clampedCol, clampedRow);
 
@@ -502,7 +715,6 @@ export class FarmScene extends Phaser.Scene {
       return;
     }
 
-    // Flip sprite horizontally based on movement direction (base art faces right)
     if (Math.abs(endPos.x - startPos.x) > 4) {
       this.playerSprite.setFlipX(endPos.x < startPos.x);
     }
@@ -624,7 +836,7 @@ export class FarmScene extends Phaser.Scene {
       (_pointer: Phaser.Input.Pointer, _over: unknown, _dx: number, deltaY: number) => {
         if (this.inputLocked) return;
         const cam = this.cameras.main;
-        const nextZoom = Phaser.Math.Clamp(cam.zoom - deltaY * 0.001, 0.6, 1.8);
+        const nextZoom = Phaser.Math.Clamp(cam.zoom - deltaY * 0.001, 0.55, 1.8);
         cam.setZoom(nextZoom);
       },
     );
@@ -632,9 +844,14 @@ export class FarmScene extends Phaser.Scene {
 
   private syncFromStore(): void {
     const state = useGameStore.getState();
+    const ws = state.player?.worldState;
+    const houseRepaired = Boolean(ws?.houseRepaired);
+    const barnBuilt = Boolean(ws?.barnBuilt);
+    const marketRestored = Boolean(ws?.marketRestored);
+    const jackReturned = Boolean(ws?.jackReturned);
 
-    // Update farmhouse world state (Old <-> Repaired)
-    const expectedTexture = state.worldState.houseRepaired ? 'house-repaired' : 'house-damaged';
+    // 1. Farmhouse world state
+    const expectedTexture = houseRepaired ? 'house-repaired' : 'house-damaged';
     if (this.houseSprite.texture.key !== expectedTexture) {
       this.houseSprite.setTexture(expectedTexture);
       this.tweens.add({
@@ -648,24 +865,137 @@ export class FarmScene extends Phaser.Scene {
       this.playPlotActionBurst(this.houseSprite.x, this.houseSprite.y - 90, 'HARVEST');
     }
     this.houseLabel.setText(
-      state.worldState.houseRepaired ? 'Căn nhà trang trại (Đã sửa)' : 'Căn nhà cũ (Chưa sửa)',
+      houseRepaired ? 'Căn nhà trang trại (Đã sửa)' : 'Căn nhà cũ · Bấm để sửa',
     );
 
-    for (const plot of state.plots) {
-      this.renderPlot(plot, state.selectedPlotIndex === plot.plotIndex);
+    // 2. Livestock Barn world state
+    if (barnBuilt && !this.barnSprite.visible) {
+      this.barnSprite.setVisible(true);
+      this.barnShadow.setVisible(true);
+      this.playPlotActionBurst(this.barnSprite.x, this.barnSprite.y - 70, 'HARVEST');
+    } else if (!barnBuilt) {
+      this.barnSprite.setVisible(false);
+      this.barnShadow.setVisible(false);
     }
+    this.barnLabel.setText(
+      barnBuilt
+        ? `Chuồng trại (${state.animals.length}/4 vật nuôi)`
+        : 'Bãi cỏ chăn nuôi · Bấm dựng chuồng',
+    );
+
+    // 3. Mia's Market Stall world state
+    if (marketRestored && !this.marketStallSprite.visible) {
+      this.marketStallSprite.setVisible(true);
+      this.marketStallShadow.setVisible(true);
+      this.playPlotActionBurst(this.marketStallSprite.x, this.marketStallSprite.y - 60, 'HARVEST');
+    } else if (!marketRestored) {
+      this.marketStallSprite.setVisible(false);
+      this.marketStallShadow.setVisible(false);
+    }
+
+    // 4. Jack's return in Chapter 2
+    if (jackReturned && !this.jackGroup.sprite.visible) {
+      this.jackGroup.sprite.setVisible(true);
+      this.jackGroup.shadow.setVisible(true);
+      this.jackGroup.label.setVisible(true);
+      this.playPlotActionBurst(this.jackGroup.sprite.x, this.jackGroup.sprite.y - 50, 'HARVEST');
+    } else if (!jackReturned) {
+      this.jackGroup.sprite.setVisible(false);
+      this.jackGroup.shadow.setVisible(false);
+      this.jackGroup.label.setVisible(false);
+    }
+
+    // 5. Village Gate milestone label
+    const villageReady = Boolean(ws?.villageUnlocked || marketRestored);
+    this.gateLabel.setText(
+      villageReady
+        ? 'Chợ làng Happy Valley\n(Đã thức tỉnh!)'
+        : 'Lối vào Làng\n(Mở ở Chapter 2)',
+    );
+    this.gateLabel.setColor(villageReady ? '#bef264' : '#fef3c7');
+
+    // 6. Dynamic NPC Quest Bubbles
+    for (const [npcId, badge] of this.npcBadges.entries()) {
+      if (npcId === 'jack' && !jackReturned) {
+        badge.setVisible(false);
+        continue;
+      }
+      const npcQuests = state.quests.filter(
+        (q) => QUESTS_BY_ID.get(q.questId)?.giverNpcId === npcId,
+      );
+      const hasCompleted = npcQuests.some((q) => q.status === QuestStatus.COMPLETED);
+      const hasActive = npcQuests.some((q) => q.status === QuestStatus.ACTIVE);
+
+      if (hasCompleted) {
+        badge.setText('?').setBackgroundColor('#4ade80').setColor('#052e16').setVisible(true);
+      } else if (hasActive) {
+        badge.setText('!').setBackgroundColor('#facc15').setColor('#422006').setVisible(true);
+      } else {
+        badge.setVisible(false);
+      }
+    }
+
+    // 7. Plots & Animals
+    for (const plot of state.plots) {
+      this.renderPlot(plot, state.selectedPlotIndex === plot.plotIndex, state.serverTimeOffsetMs);
+    }
+    this.renderAnimals(state.animals, state.serverTimeOffsetMs);
   }
 
   private refreshGrowingPlots(): void {
     const state = useGameStore.getState();
     for (const plot of state.plots) {
       if (plot.state === PlotState.GROWING) {
-        this.renderPlot(plot, state.selectedPlotIndex === plot.plotIndex);
+        this.renderPlot(
+          plot,
+          state.selectedPlotIndex === plot.plotIndex,
+          state.serverTimeOffsetMs,
+        );
       }
     }
   }
 
-  private renderPlot(plot: FarmPlotDto, isSelected: boolean): void {
+  private refreshProducingAnimals(): void {
+    const state = useGameStore.getState();
+    if (state.animals.length > 0) {
+      this.renderAnimals(state.animals, state.serverTimeOffsetMs);
+    }
+  }
+
+  private renderAnimals(animals: PlayerAnimalDto[], serverTimeOffsetMs: number): void {
+    const bySlot = new Map(animals.map((a) => [a.slotIndex, a]));
+    const nowMs = Date.now() + serverTimeOffsetMs;
+
+    for (const [slotIndex, visual] of this.animalVisuals.entries()) {
+      const animal = bySlot.get(slotIndex);
+      if (!animal) {
+        visual.container.setVisible(false);
+        visual.shadow.setVisible(false);
+        continue;
+      }
+
+      visual.container.setVisible(true);
+      visual.shadow.setVisible(true);
+
+      const isCow = animal.animalType === 'cow';
+      visual.sprite.setTexture(isCow ? 'animal-cow' : 'animal-chicken');
+      visual.sprite.setScale(isCow ? 0.44 : 0.36);
+
+      if (animal.state === AnimalState.PRODUCING && animal.fedAt && animal.readyAt) {
+        const info = computeCropProgress(animal.fedAt, animal.readyAt, nowMs);
+        visual.readySparkle.setVisible(info.isReady);
+        visual.progressBg.setVisible(!info.isReady);
+        visual.progressFill.setVisible(!info.isReady);
+        visual.progressFill.width = Math.max(2, Math.round(40 * info.progress));
+      } else {
+        visual.readySparkle.setVisible(false);
+        visual.progressBg.setVisible(false);
+        visual.progressFill.setVisible(false);
+      }
+    }
+  }
+
+  private renderPlot(plot: FarmPlotDto, isSelected: boolean, serverTimeOffsetMs: number): void {
     const visual = this.plotVisuals.get(plot.plotIndex);
     if (!visual) return;
 
@@ -683,7 +1013,11 @@ export class FarmScene extends Phaser.Scene {
     visual.groundSprite.setTexture('iso-plot-empty');
 
     if (plot.state === PlotState.GROWING && plot.plantedAt && plot.harvestableAt) {
-      const info = computeCropProgress(plot.plantedAt, plot.harvestableAt);
+      const info = computeCropProgress(
+        plot.plantedAt,
+        plot.harvestableAt,
+        Date.now() + serverTimeOffsetMs,
+      );
       const crop = plot.cropId ? CROPS_BY_ID.get(plot.cropId) : undefined;
 
       visual.cropSprite.setVisible(true);

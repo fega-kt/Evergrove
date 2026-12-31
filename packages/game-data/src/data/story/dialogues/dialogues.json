@@ -7,7 +7,17 @@
     "lines": [
       "Chào mừng cháu trở về Happy Valley! Lâu lắm rồi mới thấy căn nhà này có người mở cửa.",
       "Sau trận bão lớn nhiều năm trước, ruộng vườn cỏ mọc um tùm cả. Cứ từ từ thôi, không có gì phải vội.",
-      "Cháu thử dọn vài ô đất, gieo mấy hạt lúa mì bác mang sẵn đây để khởi động mùa vụ đầu tiên nhé."
+      "Cháu thử dọn 3 ô cỏ dại rồi gieo 5 hạt lúa mì bác chuẩn bị sẵn trong kho để khởi động mùa vụ đầu tiên nhé."
+    ]
+  },
+  {
+    "id": "dlg_henry_carrot",
+    "npcId": "henry",
+    "context": "carrot_meal",
+    "questId": "quest_002",
+    "lines": [
+      "Vụ lúa mì đầu tiên xanh tốt quá! Bác có tặng cháu mấy hạt cà rốt rồi đấy.",
+      "Cháu trồng và thu hoạch 3 củ cà rốt tươi nhé, tối nay bác nấu nồi súp nóng mừng ngày đầu ở trang trại."
     ]
   },
   {
@@ -16,8 +26,37 @@
     "context": "repair_house",
     "questId": "quest_003",
     "lines": [
-      "Ruộng bắt đầu xanh lại rồi đấy! Giờ ta sửa lại mái nhà để tối ngủ đỡ gió lùa nhé.",
-      "Gỗ và đá có thể gom ngay khi dọn đất hoặc mua thêm ở chỗ Mia."
+      "Ruộng bắt đầu có sức sống lại rồi đấy! Giờ ta sửa lại mái nhà để tối ngủ đỡ gió lùa nhé.",
+      "Khi có đủ 5 Gỗ, 3 Đá và 80 Vàng, cháu bấm thẳng vào căn nhà cũ hoặc nút Công trình bên dưới để sửa nhé!"
+    ]
+  },
+  {
+    "id": "dlg_henry_potato",
+    "npcId": "henry",
+    "context": "potato_season",
+    "questId": "quest_007",
+    "lines": [
+      "Căn nhà sửa xong ấm cúng hẳn lên! Thung lũng này hồi xưa nổi tiếng nhất là khoai tây bùi thơm.",
+      "Cháu thử xuống giống vụ khoai tây mới xem đất ruộng đã hồi phục tới đâu rồi."
+    ]
+  },
+  {
+    "id": "dlg_henry_house_done",
+    "npcId": "henry",
+    "context": "house_repaired",
+    "questId": null,
+    "lines": [
+      "Nhìn làn khói trắng bay lên từ ống khói nhà cháu mà bác thấy ấm lòng quá.",
+      "Một vùng đất hồi sinh không chỉ nhờ mùa màng tốt, mà nhờ những con người cùng chăm sóc nó."
+    ]
+  },
+  {
+    "id": "dlg_henry_default",
+    "npcId": "henry",
+    "context": "default",
+    "questId": null,
+    "lines": [
+      "Hôm nay nắng đẹp quá cháu nhỉ! Cứ thong thả trồng trọt, cần gì cứ ghé hỏi bác."
     ]
   },
   {
@@ -28,6 +67,113 @@
     "lines": [
       "Chào hàng xóm mới! Mình là Mia — mình đang cố mở lại khu chợ của thung lũng.",
       "Bất cứ lúc nào thu hoạch xong, cậu cứ mang nông sản sang quầy mình bán lấy vàng và mua thêm hạt giống mới nhé!"
+    ]
+  },
+  {
+    "id": "dlg_mia_meet",
+    "npcId": "mia",
+    "context": "meet_mia",
+    "questId": "quest_006",
+    "lines": [
+      "Rất vui được gặp cậu! Quầy hàng của mình luôn có sẵn hạt giống, gỗ và đá nếu cậu cần sửa công trình.",
+      "Cậu cứ mở Quầy hàng ngay bên dưới để xem bảng giá hôm nay nhé!"
+    ]
+  },
+  {
+    "id": "dlg_mia_tomato",
+    "npcId": "mia",
+    "context": "tomato_harvest",
+    "questId": "quest_009",
+    "lines": [
+      "Khách vùng bên vừa nhắn hỏi xem Happy Valley có cà chua tươi chưa đấy!",
+      "Cậu thu hoạch rồi bán cho mình 3 quả cà chua nhé, đảm bảo khu chợ sẽ rộn ràng trở lại!"
+    ]
+  },
+  {
+    "id": "dlg_mia_festival",
+    "npcId": "mia",
+    "context": "chapter_finale",
+    "questId": "quest_010",
+    "lines": [
+      "Chỉ còn một bước nữa thôi! Khi ta có vụ ngô ngọt và dựng lại Quầy chợ làng, mọi người cũ sẽ nghe tin quay về.",
+      "Cậu kiểm tra mục Công trình để khôi phục Quầy chợ cùng mình nhé!"
+    ]
+  },
+  {
+    "id": "dlg_mia_market_done",
+    "npcId": "mia",
+    "context": "market_restored",
+    "questId": null,
+    "lines": [
+      "Quầy chợ mở cửa lại rồi!! Cảm ơn cậu nhiều lắm, Happy Valley đang thực sự thức tỉnh!",
+      "Cậu đã sẵn sàng cho Chapter 2 — Ngôi làng thức tỉnh rồi đấy!"
+    ]
+  },
+  {
+    "id": "dlg_mia_default",
+    "npcId": "mia",
+    "context": "default",
+    "questId": null,
+    "lines": [
+      "Chào cậu! Hôm nay cậu muốn mua hạt giống mới, bán nông sản hay xem Bảng đơn hàng nào?"
+    ]
+  },
+  {
+    "id": "dlg_henry_barn",
+    "npcId": "henry",
+    "context": "build_barn",
+    "questId": "quest_011",
+    "lines": [
+      "Bãi cỏ phía Nam rộng rãi quá cháu nhỉ! Dựng một cái Chuồng trại ở đó để nuôi gà và bò sữa thì tuyệt vời.",
+      "Cháu bấm nút Công trình hoặc khu bãi cỏ phía Nam để dựng Chuồng trại nhé."
+    ]
+  },
+  {
+    "id": "dlg_henry_eggs",
+    "npcId": "henry",
+    "context": "first_eggs",
+    "questId": "quest_012",
+    "lines": [
+      "Chuồng trại nhìn gọn gàng ấm cúng quá! Cháu thử mua một chú gà mái, cho ăn lúa mì và nhặt 2 quả trứng tươi xem."
+    ]
+  },
+  {
+    "id": "dlg_mia_orders",
+    "npcId": "mia",
+    "context": "first_orders",
+    "questId": "quest_013",
+    "lines": [
+      "Tin vui lớn! Mình vừa mở lại Bảng đơn hàng cho cả thung lũng rồi!",
+      "Cậu giúp mình giao 2 đơn hàng đầu tiên nhé — nghe tin chợ nhộn nhịp trở lại, anh Jack thợ rèn chắc chắn sẽ về!"
+    ]
+  },
+  {
+    "id": "dlg_mia_bustling",
+    "npcId": "mia",
+    "context": "bustling_market",
+    "questId": "quest_015",
+    "lines": [
+      "Anh Jack về rồi, mọi người ai cũng phấn khởi! Giao thêm vài đơn hàng và tặng quà làm thân với cư dân nhé.",
+      "Nghe nói nhà thực vật học Luna sắp ghé khảo sát khu rừng phía Đông ở Chapter 3 đấy!"
+    ]
+  },
+  {
+    "id": "dlg_jack_return",
+    "npcId": "jack",
+    "context": "jack_return",
+    "questId": "quest_014",
+    "lines": [
+      "...Chào. Mình là Jack. Mia báo tin trang trại cũ có người khôi phục nên mình quay về xem thử.",
+      "Không ngờ thung lũng đã sáng sủa thế này rồi. Nếu cậu nuôi bò và có sữa bò tươi, mình rất thích uống sau giờ rèn đấy."
+    ]
+  },
+  {
+    "id": "dlg_jack_default",
+    "npcId": "jack",
+    "context": "default",
+    "questId": null,
+    "lines": [
+      "Đừng làm quá sức nhé. Lò rèn cũ của nhà mình cũng sắp dọn xong rồi — tới Chapter 4 mình sẽ nâng cấp công cụ giúp cậu."
     ]
   }
 ]

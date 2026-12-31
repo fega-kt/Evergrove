@@ -7,10 +7,16 @@ export class WorldState {
   houseRepaired: boolean;
 
   @Prop({ default: false })
+  barnBuilt: boolean;
+
+  @Prop({ default: false })
   villageUnlocked: boolean;
 
   @Prop({ default: false })
   marketRestored: boolean;
+
+  @Prop({ default: false })
+  jackReturned: boolean;
 
   @Prop({ type: [String], default: ['farm'] })
   unlockedZones: string[];
@@ -48,8 +54,10 @@ export class Player {
     type: WorldStateSchema,
     default: () => ({
       houseRepaired: false,
+      barnBuilt: false,
       villageUnlocked: false,
       marketRestored: false,
+      jackReturned: false,
       unlockedZones: ['farm'],
       flags: {},
     }),

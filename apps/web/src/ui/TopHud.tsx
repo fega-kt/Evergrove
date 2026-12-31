@@ -5,10 +5,11 @@ import { fetchApiHealth } from '../api/health';
 import { useGameStore } from '../store/useGameStore';
 
 export function TopHud() {
-  const playerName = useGameStore((s) => s.playerName);
-  const gold = useGameStore((s) => s.gold);
-  const xp = useGameStore((s) => s.xp);
+  const player = useGameStore((s) => s.player);
+  const openModal = useGameStore((s) => s.openModal);
 
+  const xp = player?.xp ?? 0;
+  const gold = player?.gold ?? 0;
   const levelInfo = computeLevelProgress(xp, LEVELS);
   const xpPercent =
     levelInfo.xpRequiredForNext && levelInfo.xpRequiredForNext > 0
@@ -25,10 +26,10 @@ export function TopHud() {
   const apiLabel = healthQuery.isLoading
     ? 'Đang kiểm tra API...'
     : healthQuery.isError
-      ? 'API offline (xem trước cục bộ)'
+      ? 'Mất kết nối API'
       : healthQuery.data?.database.connected
-        ? `API OK · MongoDB (${healthQuery.data.gameData.crops} cây, ${healthQuery.data.gameData.quests} quest)`
-        : 'API OK · MongoDB chưa kết nối';
+        ? 'API + MongoDB Atlas OK'
+        : 'API OK · DB chưa kết nối';
 
   const apiTone = healthQuery.isError
     ? 'border-rose-400/50 bg-rose-950/80 text-rose-200'
@@ -53,11 +54,11 @@ export function TopHud() {
               Happy Valley
             </span>
             <span className="rounded-full bg-emerald-600/30 px-2 py-0.5 text-xs font-medium text-emerald-200">
-              Lv.{levelInfo.level}
+              Lv.{player?.level ?? levelInfo.level}
             </span>
           </div>
           <div className="mt-1 flex items-center gap-2 text-xs text-stone-300">
-            <span>{playerName}</span>
+            <span>{player?.username ?? 'Khách'}</span>
             <div className="h-1.5 w-24 overflow-hidden rounded-full bg-stone-700">
               <div
                 className="h-full rounded-full bg-lime-400 transition-all"
@@ -76,10 +77,21 @@ export function TopHud() {
         </div>
       </div>
 
-      <div
-        className={`pointer-events-auto rounded-full border px-3 py-1.5 text-xs font-medium shadow backdrop-blur ${apiTone}`}
-      >
-        {apiLabel}
+      <div className="pointer-events-auto flex items-center gap-2">
+        {player && (
+          <button
+            type="button"
+            onClick={() => openModal('ACCOUNT')}
+            className="rounded-full border border-amber-300/40 bg-stone-900/85 px-3 py-1.5 text-xs font-semibold text-amber-200 shadow backdrop-blur transition hover:bg-stone-800"
+          >
+            {player.isGuest ? 'Khách · Lưu tài khoản' : player.email ?? player.username}
+          </button>
+        )}
+        <div
+          className={`rounded-full border px-3 py-1.5 text-xs font-medium shadow backdrop-blur ${apiTone}`}
+        >
+          {apiLabel}
+        </div>
       </div>
     </header>
   );

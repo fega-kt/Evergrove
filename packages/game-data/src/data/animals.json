@@ -1,0 +1,28 @@
+[
+  {
+    "id": "chicken",
+    "name": "Gà mái thung lũng",
+    "buyPrice": 120,
+    "unlockLevel": 2,
+    "feedItemId": "wheat",
+    "feedQuantity": 1,
+    "produceItemId": "egg",
+    "produceQuantity": 1,
+    "productionDurationSec": 40,
+    "xpReward": 20,
+    "description": "Cho ăn 1 Lúa mì để gà đẻ Trứng gà tươi — rất chạy trên Bảng đơn hàng Mia."
+  },
+  {
+    "id": "cow",
+    "name": "Bò sữa Happy Valley",
+    "buyPrice": 260,
+    "unlockLevel": 3,
+    "feedItemId": "carrot",
+    "feedQuantity": 1,
+    "produceItemId": "milk",
+    "produceQuantity": 1,
+    "productionDurationSec": 75,
+    "xpReward": 35,
+    "description": "Cho ăn 1 Cà rốt để vắt Sữa bò tươi thơm béo, giá trị kinh tế cao."
+  }
+]

@@ -34,7 +34,7 @@
       ],
       "unlockFeatures": []
     },
-    "nextQuestIds": ["quest_002"]
+    "nextQuestIds": ["quest_002", "quest_005"]
   },
   {
     "id": "quest_002",
@@ -60,7 +60,7 @@
       ],
       "unlockFeatures": []
     },
-    "nextQuestIds": ["quest_003"]
+    "nextQuestIds": ["quest_003", "quest_006"]
   },
   {
     "id": "quest_003",
@@ -122,6 +122,197 @@
       ],
       "unlockFeatures": ["order_system"]
     },
+    "nextQuestIds": ["quest_007", "quest_008"]
+  },
+  {
+    "id": "quest_005",
+    "code": "Q005",
+    "chapterId": "chapter_01",
+    "questType": "SIDE",
+    "giverNpcId": "henry",
+    "title": "Ký ức thung lũng",
+    "description": "Trò chuyện cùng bác Henry và dọn sạch toàn bộ cỏ dại trên mảnh ruộng đầu tiên.",
+    "objectives": [
+      {
+        "type": "TALK_NPC",
+        "targetId": "henry",
+        "quantity": 1,
+        "label": "Trò chuyện cùng Bác Henry"
+      },
+      {
+        "type": "CLEAR_PLOT",
+        "quantity": 5,
+        "label": "Dọn sạch 5 ô cỏ dại"
+      }
+    ],
+    "rewards": {
+      "gold": 60,
+      "exp": 40,
+      "items": [
+        { "itemId": "wood", "quantity": 2 },
+        { "itemId": "stone", "quantity": 2 }
+      ],
+      "unlockFeatures": []
+    },
     "nextQuestIds": []
+  },
+  {
+    "id": "quest_006",
+    "code": "Q006",
+    "chapterId": "chapter_01",
+    "questType": "SIDE",
+    "giverNpcId": "mia",
+    "title": "Chào hàng xóm Mia",
+    "description": "Ghé thăm Mia bên con đường làng và mua thử một ít hạt giống hoặc vật liệu.",
+    "objectives": [
+      {
+        "type": "TALK_NPC",
+        "targetId": "mia",
+        "quantity": 1,
+        "label": "Trò chuyện cùng Mia"
+      },
+      {
+        "type": "BUY",
+        "quantity": 3,
+        "label": "Mua 3 vật phẩm tại Quầy Mia"
+      }
+    ],
+    "rewards": {
+      "gold": 70,
+      "exp": 45,
+      "items": [
+        { "itemId": "seed_wheat", "quantity": 3 }
+      ],
+      "unlockFeatures": []
+    },
+    "nextQuestIds": []
+  },
+  {
+    "id": "quest_007",
+    "code": "Q007",
+    "chapterId": "chapter_01",
+    "questType": "STORY",
+    "giverNpcId": "henry",
+    "title": "Vụ khoai đầu mùa",
+    "description": "Đất ruộng đã tơi xốp trở lại! Thử gieo và thu hoạch vụ khoai tây đầu tiên của trang trại.",
+    "objectives": [
+      {
+        "type": "PLANT",
+        "targetId": "potato",
+        "quantity": 4,
+        "label": "Gieo 4 hạt khoai tây"
+      },
+      {
+        "type": "HARVEST",
+        "targetId": "potato",
+        "quantity": 4,
+        "label": "Thu hoạch 4 khoai tây"
+      }
+    ],
+    "rewards": {
+      "gold": 160,
+      "exp": 110,
+      "items": [
+        { "itemId": "seed_tomato", "quantity": 3 }
+      ],
+      "unlockFeatures": []
+    },
+    "nextQuestIds": ["quest_009"]
+  },
+  {
+    "id": "quest_008",
+    "code": "Q008",
+    "chapterId": "chapter_01",
+    "questType": "SIDE",
+    "giverNpcId": "henry",
+    "title": "Chuẩn bị vật liệu làng",
+    "description": "Gom thêm gỗ và đá dự trữ để chuẩn bị cùng Mia dựng lại quầy chợ làng.",
+    "objectives": [
+      {
+        "type": "COLLECT",
+        "targetId": "wood",
+        "quantity": 8,
+        "label": "Tích lũy 8 gỗ"
+      },
+      {
+        "type": "COLLECT",
+        "targetId": "stone",
+        "quantity": 6,
+        "label": "Tích lũy 6 đá"
+      }
+    ],
+    "rewards": {
+      "gold": 140,
+      "exp": 90,
+      "items": [
+        { "itemId": "seed_tomato", "quantity": 2 }
+      ],
+      "unlockFeatures": []
+    },
+    "nextQuestIds": []
+  },
+  {
+    "id": "quest_009",
+    "code": "Q009",
+    "chapterId": "chapter_01",
+    "questType": "STORY",
+    "giverNpcId": "mia",
+    "title": "Sắc đỏ thung lũng",
+    "description": "Cà chua chín đỏ luôn thu hút người mua từ vùng lân cận. Hãy thu hoạch và giao cho Mia nhé!",
+    "objectives": [
+      {
+        "type": "HARVEST",
+        "targetId": "tomato",
+        "quantity": 3,
+        "label": "Thu hoạch 3 cà chua"
+      },
+      {
+        "type": "SELL",
+        "targetId": "tomato",
+        "quantity": 3,
+        "label": "Bán 3 cà chua tại Quầy Mia"
+      }
+    ],
+    "rewards": {
+      "gold": 220,
+      "exp": 140,
+      "items": [
+        { "itemId": "seed_corn", "quantity": 3 }
+      ],
+      "unlockFeatures": []
+    },
+    "nextQuestIds": ["quest_010"]
+  },
+  {
+    "id": "quest_010",
+    "code": "Q010",
+    "chapterId": "chapter_01",
+    "questType": "STORY",
+    "giverNpcId": "mia",
+    "title": "Đánh thức Happy Valley",
+    "description": "Hoàn thành vụ ngô ngọt và dựng lại Quầy chợ của Mia để mở cửa lối vào ngôi làng Happy Valley!",
+    "objectives": [
+      {
+        "type": "HARVEST",
+        "targetId": "corn",
+        "quantity": 3,
+        "label": "Thu hoạch 3 ngô ngọt"
+      },
+      {
+        "type": "REPAIR",
+        "targetId": "village_market_stall",
+        "quantity": 1,
+        "label": "Khôi phục Quầy chợ của Mia"
+      }
+    ],
+    "rewards": {
+      "gold": 350,
+      "exp": 220,
+      "items": [
+        { "itemId": "seed_strawberry", "quantity": 3 }
+      ],
+      "unlockFeatures": ["chapter_02_village"]
+    },
+    "nextQuestIds": ["quest_011"]
   }
 ]

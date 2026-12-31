@@ -3,7 +3,7 @@ import { z } from 'zod';
 export const ItemSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
-  category: z.enum(['SEED', 'CROP', 'MATERIAL', 'DECORATION', 'TOOL']),
+  category: z.enum(['SEED', 'CROP', 'ANIMAL_PRODUCT', 'MATERIAL', 'DECORATION', 'TOOL']),
   buyPrice: z.number().int().min(0).nullable(),
   sellPrice: z.number().int().min(0).nullable(),
   unlockLevel: z.number().int().min(1).default(1),
@@ -25,10 +25,25 @@ export const CropSchema = z.object({
 });
 export type CropDef = z.infer<typeof CropSchema>;
 
+export const AnimalSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1),
+  buyPrice: z.number().int().min(1),
+  unlockLevel: z.number().int().min(1),
+  feedItemId: z.string().min(1),
+  feedQuantity: z.number().int().min(1).default(1),
+  produceItemId: z.string().min(1),
+  produceQuantity: z.number().int().min(1).default(1),
+  productionDurationSec: z.number().int().min(10),
+  xpReward: z.number().int().min(1),
+  description: z.string().min(1),
+});
+export type AnimalDef = z.infer<typeof AnimalSchema>;
+
 export const BuildingSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
-  worldFlagKey: z.enum(['houseRepaired', 'villageUnlocked', 'marketRestored']),
+  worldFlagKey: z.enum(['houseRepaired', 'barnBuilt', 'villageUnlocked', 'marketRestored']),
   requiredLevel: z.number().int().min(1),
   costGold: z.number().int().min(0),
   costItems: z.array(
@@ -56,6 +71,7 @@ export const CharacterSchema = z.object({
   personality: z.string().min(1),
   unlockChapterId: z.string().min(1),
   accentHex: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+  favoriteItemIds: z.array(z.string().min(1)).default([]),
 });
 export type CharacterDef = z.infer<typeof CharacterSchema>;
 
@@ -79,6 +95,9 @@ export const QuestObjectiveSchema = z.object({
     'SELL',
     'BUY',
     'COLLECT',
+    'COLLECT_ANIMAL',
+    'DELIVER_ORDER',
+    'GIFT_NPC',
     'REPAIR',
     'TALK_NPC',
     'CRAFT',
@@ -130,6 +149,7 @@ export type DialogueEntryDef = z.infer<typeof DialogueEntrySchema>;
 export const GameDataBundleSchema = z.object({
   items: z.array(ItemSchema),
   crops: z.array(CropSchema),
+  animals: z.array(AnimalSchema),
   buildings: z.array(BuildingSchema),
   levels: z.array(LevelSchema),
   characters: z.array(CharacterSchema),

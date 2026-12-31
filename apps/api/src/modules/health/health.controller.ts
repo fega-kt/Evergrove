@@ -18,6 +18,7 @@ export class HealthController {
       gameData: {
         crops: GAME_DATA.crops.length,
         items: GAME_DATA.items.length,
+        animals: GAME_DATA.animals.length,
         chapters: GAME_DATA.chapters.length,
         quests: GAME_DATA.quests.length,
         characters: GAME_DATA.characters.length,

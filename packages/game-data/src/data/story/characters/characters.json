@@ -5,7 +5,8 @@
     "role": "Nông dân lão làng — Hướng dẫn trồng trọt và kể chuyện thung lũng",
     "personality": "Ấm áp, kiên nhẫn, gắn bó cả đời với Happy Valley.",
     "unlockChapterId": "chapter_01",
-    "accentHex": "#6c9a57"
+    "accentHex": "#6c9a57",
+    "favoriteItemIds": ["carrot", "wheat"]
   },
   {
     "id": "mia",
@@ -13,15 +14,17 @@
     "role": "Chủ cửa hàng — Đơn hàng, kinh tế và khôi phục chợ làng",
     "personality": "Trẻ trung, năng động, lạc quan về sự hồi sinh của khu chợ.",
     "unlockChapterId": "chapter_01",
-    "accentHex": "#e07a5f"
+    "accentHex": "#e07a5f",
+    "favoriteItemIds": ["strawberry", "tomato", "egg"]
   },
   {
     "id": "jack",
     "name": "Jack",
-    "role": "Thợ rèn — Nâng cấp công cụ, khai thác và chế tác",
-    "personality": "Ít nói nhưng nhiệt tình, muốn sửa lại lò rèn gia đình.",
+    "role": "Thợ rèn — Cư dân trở về, sửa lò rèn và nâng cấp công cụ",
+    "personality": "Ít nói nhưng nhiệt tình, rất quý những người hết lòng vì thung lũng.",
     "unlockChapterId": "chapter_02",
-    "accentHex": "#577590"
+    "accentHex": "#577590",
+    "favoriteItemIds": ["milk", "corn", "potato"]
   },
   {
     "id": "luna",
@@ -29,6 +32,7 @@
     "role": "Nhà thực vật học — Giống cây bản địa và khu rừng phía Đông",
     "personality": "Yêu thiên nhiên, tò mò về hệ thực vật cổ của thung lũng.",
     "unlockChapterId": "chapter_02",
-    "accentHex": "#4d908e"
+    "accentHex": "#4d908e",
+    "favoriteItemIds": ["strawberry", "carrot"]
   }
 ]
